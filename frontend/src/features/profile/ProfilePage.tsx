@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import ProfileForm from "./components/ProfileForm";
 import AvatarUpload from "./components/AvatarUpload";
 import { getMyProfile, updateMyProfile } from "./profileService";
+import type { ProfileData } from "../../shared/types/user";
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,12 +18,13 @@ export default function ProfilePage() {
     loadProfile();
   }, []);
 
-  if (loading) return <div>Loading profile...</div>;
-
-  async function handleSave(updatedData: any) {
+  async function handleSave(updatedData: ProfileData) {
     const updated = await updateMyProfile(updatedData);
     setProfile(updated);
   }
+
+  if (loading) return <div>Loading profile...</div>;
+  if (!profile) return <div>Profile not found.</div>;
 
   return (
     <div>

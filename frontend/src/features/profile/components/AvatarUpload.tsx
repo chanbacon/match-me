@@ -1,4 +1,8 @@
-export default function AvatarUpload({ avatarUrl }: any) {
+type AvatarUploadProps = {
+  avatarUrl?: string;
+};
+
+export default function AvatarUpload({ avatarUrl }: AvatarUploadProps) {
   return (
     <div>
       <h3>Profile Picture</h3>

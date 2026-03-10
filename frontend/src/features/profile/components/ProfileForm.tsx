@@ -1,23 +1,30 @@
 import { useState } from "react";
+import type { ProfileData } from "../../../shared/types/user";
 
-export default function ProfileForm({ profile, onSave }: any) {
-  const [form, setForm] = useState(profile);
+type ProfileFormProps = {
+  profile: ProfileData;
+  onSave: (data: ProfileData) => void;
+};
 
-  function handleChange(e: any) {
+export default function ProfileForm({ profile, onSave }: ProfileFormProps) {
+  const [form, setForm] = useState<ProfileData>(profile);
+
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) {
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   }
 
-  function handleSubmit(e: any) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     onSave(form);
   }
 
   return (
     <form onSubmit={handleSubmit}>
-
       <h2>Profile Info</h2>
 
       <input
@@ -102,7 +109,6 @@ export default function ProfileForm({ profile, onSave }: any) {
       />
 
       <button type="submit">Save Profile</button>
-
     </form>
   );
 }

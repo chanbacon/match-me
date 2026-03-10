@@ -1,4 +1,6 @@
-export async function getMyProfile() {
+import type { ProfileData } from "../../shared/types/user";
+
+export async function getMyProfile(): Promise<ProfileData> {
   return {
     name: "Getter",
     aboutMe: "I like traveling and meeting new people",
@@ -13,12 +15,13 @@ export async function getMyProfile() {
 
     preferredGender: "any",
     preferredRoles: "friends",
-    radius: "50"
+    radius: "50",
   };
 }
 
-export async function updateMyProfile(data: any) {
+export async function updateMyProfile(
+  data: ProfileData
+): Promise<ProfileData> {
   console.log("Saving profile", data);
-
   return data;
 }
