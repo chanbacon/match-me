@@ -1,27 +1,27 @@
+import apiClient from "../../shared/api/apiClient";
 import type { ProfileData } from "../../shared/types/user";
 
 export async function getMyProfile(): Promise<ProfileData> {
-  return {
-    name: "Getter",
-    aboutMe: "I like traveling and meeting new people",
-    city: "Tallinn",
-    profilePictureUrl: "",
-
-    gender: "female",
-    interests: "music, hiking",
-    musicGenre: "rock",
-    talkativeLevel: "4",
-    travelPattern: "weekend trips",
-
-    preferredGender: "any",
-    preferredRoles: "friends",
-    radius: "50",
-  };
+  const res = await apiClient.get<ProfileData>("/me/profile");
+  return res.data;
 }
 
 export async function updateMyProfile(
   data: ProfileData
 ): Promise<ProfileData> {
-  console.log("Saving profile", data);
-  return data;
+  const res = await apiClient.put<ProfileData>("/me/profile", data);
+  return res.data;
+}
+
+export async function uploadMyAvatar(file: File): Promise<ProfileData> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await apiClient.post<ProfileData>("/me/avatar", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return res.data;
 }

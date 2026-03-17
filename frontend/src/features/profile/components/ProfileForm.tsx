@@ -1,26 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProfileData } from "../../../shared/types/user";
 
-type ProfileFormProps = {
+type Props = {
   profile: ProfileData;
-  onSave: (data: ProfileData) => void;
+  onSave: (data: ProfileData) => Promise<void>;
 };
 
-export default function ProfileForm({ profile, onSave }: ProfileFormProps) {
+export default function ProfileForm({ profile, onSave }: Props) {
   const [form, setForm] = useState<ProfileData>(profile);
+
+  useEffect(() => {
+    setForm(profile);
+  }, [profile]);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    onSave(form);
+    await onSave(form);
   }
 
   return (
@@ -38,73 +44,6 @@ export default function ProfileForm({ profile, onSave }: ProfileFormProps) {
         name="aboutMe"
         placeholder="About me"
         value={form.aboutMe || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="city"
-        placeholder="City"
-        value={form.city || ""}
-        onChange={handleChange}
-      />
-
-      <h2>Bio</h2>
-
-      <input
-        name="gender"
-        placeholder="Gender"
-        value={form.gender || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="interests"
-        placeholder="Interests"
-        value={form.interests || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="musicGenre"
-        placeholder="Music genre"
-        value={form.musicGenre || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="talkativeLevel"
-        placeholder="Talkative level (1-5)"
-        value={form.talkativeLevel || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="travelPattern"
-        placeholder="Travel pattern"
-        value={form.travelPattern || ""}
-        onChange={handleChange}
-      />
-
-      <h2>Preferences</h2>
-
-      <input
-        name="preferredGender"
-        placeholder="Preferred gender"
-        value={form.preferredGender || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="preferredRoles"
-        placeholder="Connection type"
-        value={form.preferredRoles || ""}
-        onChange={handleChange}
-      />
-
-      <input
-        name="radius"
-        placeholder="Max distance (km)"
-        value={form.radius || ""}
         onChange={handleChange}
       />
 
