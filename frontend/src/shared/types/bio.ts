@@ -21,22 +21,22 @@ export type BioData = {
   id: string;
   gender: Gender;
   role: Role;
-  musicGenres: MusicGenre[];
-  travelPatterns: TravelPattern[];
+  musicGenre: MusicGenre;
+  travelPattern: TravelPattern;
   talkativeLevel: number;
-  latitude: number;
-  longitude: number;
+  latitude: string;
+  longitude: string;
   cities: string[];
 };
 
 export type CreateBioRequest = {
   gender: Gender;
   role: Role;
-  musicGenres: MusicGenre[];
-  travelPatterns: TravelPattern[];
+  musicGenre: MusicGenre;
+  travelPattern: TravelPattern;
   talkativeLevel: number;
-  latitude: number;
-  longitude: number;
+  latitude: string;
+  longitude: string;
   cities: string[];
 };
 

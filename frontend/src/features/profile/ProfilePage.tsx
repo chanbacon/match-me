@@ -2,39 +2,54 @@ import { useEffect, useState } from "react";
 import AvatarUpload from "./components/AvatarUpload";
 import ProfileForm from "./components/ProfileForm";
 
-import BioForm from "../bio/components/BioForm";
+import BioForm from "../bio/BioForm";
 import {
   getUserBio,
   createUserBio,
   replaceUserBio,
 } from "../bio/bioService";
 
+import PreferenceForm from "../preference/PreferenceForm";
+import {
+  getUserPreference,
+  createUserPreference,
+  replaceUserPreference,
+} from "../preference/preferenceService";
+
 import {
   getMyProfile,
+  createMyProfile,
   updateMyProfile,
   uploadMyAvatar,
 } from "./profileService";
 
 import type { BioData, CreateBioRequest } from "../../shared/types/bio";
-import type { ProfileData } from "../../shared/types/user";
+import type { ProfileData, UpdateProfileRequest } from "../../shared/types/user";
+import type {
+  PreferenceData,
+  CreatePreferenceRequest,
+} from "../../shared/types/preference";
 
 export default function ProfilePage() {
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [preference, setPreference] = useState<PreferenceData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
-        const [bioData, profileData] = await Promise.all([
+        const [bioData, profileData, preferenceData] = await Promise.all([
           getUserBio(),
           getMyProfile(),
+          getUserPreference(),
         ]);
 
         setBio(bioData);
         setProfile(profileData);
-      } catch (e) {
-        console.error(e);
+        setPreference(preferenceData);
+      } catch (error) {
+        console.error("Failed to load profile page data", error);
       } finally {
         setIsLoading(false);
       }
@@ -57,39 +72,64 @@ export default function ProfilePage() {
     }
   }
 
-  async function handleProfileSave(data: ProfileData) {
+  async function handleProfileSave(data: UpdateProfileRequest) {
     try {
-      const updated = await updateMyProfile(data);
-      setProfile(updated);
+      if (!profile) {
+        const created = await createMyProfile(data);
+        setProfile(created);
+      } else {
+        const updated = await updateMyProfile(data);
+        setProfile(updated);
+      }
     } catch (error) {
       console.error("Failed to save profile", error);
     }
   }
 
+  async function handlePreferenceSave(data: CreatePreferenceRequest) {
+    try {
+      if (!preference) {
+        const created = await createUserPreference(data);
+        setPreference(created);
+      } else {
+        const updated = await replaceUserPreference(data);
+        setPreference(updated);
+      }
+    } catch (error) {
+      console.error("Failed to save preference", error);
+    }
+  }
+
   async function handleAvatarUpload(file: File) {
     try {
-      const updated = await uploadMyAvatar(file);
-      setProfile(updated);
+      await uploadMyAvatar(file);
     } catch (error) {
       console.error("Failed to upload avatar", error);
     }
   }
 
   if (isLoading) return <div>Loading...</div>;
-  if (!profile) return <div>Profile not found</div>;
 
   return (
     <div>
       <h1>My Profile</h1>
 
-      <AvatarUpload
-        avatarUrl={profile.profilePictureUrl}
-        onUpload={handleAvatarUpload}
-      />
+      <AvatarUpload onUpload={handleAvatarUpload} />
 
-      <ProfileForm profile={profile} onSave={handleProfileSave} />
+      {profile ? (
+        <ProfileForm profile={profile} onSave={handleProfileSave} />
+      ) : (
+        <div>
+          <h2>Create Profile</h2>
+          <button type="button" onClick={() => handleProfileSave({ aboutMe: "" })}>
+            Initialize empty profile
+          </button>
+        </div>
+      )}
 
       <BioForm bio={bio} onSave={handleBioSave} />
+
+      <PreferenceForm preference={preference} onSave={handlePreferenceSave} />
     </div>
   );
 }

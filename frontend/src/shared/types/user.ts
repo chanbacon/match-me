@@ -1,11 +1,14 @@
 export type User = {
-  id: number;
-  name: string;
+  id: string;
+  name: string | null;
   profilePictureUrl: string | null;
 };
 
 export type ProfileData = {
-  name?: string;
-  aboutMe?: string;
-  profilePictureUrl?: string;
+  id: string;
+  aboutMe: string;
+};
+
+export type UpdateProfileRequest = {
+  aboutMe: string;
 };

@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type AvatarUploadProps = {
-  avatarUrl?: string;
+  avatarUrl?: string | null;
   onUpload?: (file: File) => Promise<void>;
 };
 
@@ -13,11 +13,19 @@ export default function AvatarUpload({
   const [isUploading, setIsUploading] = useState(false);
 
   const previewUrl = useMemo(() => {
-    if (!selectedFile) return avatarUrl || "https://placehold.co/120x120";
+    if (!selectedFile) return avatarUrl ?? null;
     return URL.createObjectURL(selectedFile);
   }, [selectedFile, avatarUrl]);
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  useEffect(() => {
+    return () => {
+      if (previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -42,13 +50,29 @@ export default function AvatarUpload({
     <div>
       <h3>Profile Picture</h3>
 
-      <img
-        src={previewUrl}
-        alt="avatar"
-        width={120}
-        height={120}
-        style={{ objectFit: "cover", borderRadius: "50%" }}
-      />
+      {previewUrl ? (
+        <img
+          src={previewUrl}
+          alt="avatar"
+          width={120}
+          height={120}
+          style={{ objectFit: "cover", borderRadius: "50%" }}
+        />
+      ) : (
+        <div
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            fontSize: "48px",
+            background: "#eee",
+          }}
+        >
+          👤
+        </div>
+      )}
 
       <div>
         <input type="file" accept="image/*" onChange={handleFileChange} />
