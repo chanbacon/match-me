@@ -35,7 +35,7 @@ public interface BioService {
   /**
    * Partially updates bio of user with given id, ignoring null fields
    * 
-   * * @throws ResourceNotFound if user with given id was not found
+   * @throws ResourceNotFound if user with given id was not found
    */
   BioGet update(String userId, BioUpdate bioUpdate);
 }

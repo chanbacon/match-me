@@ -2,6 +2,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+
+  security:
+    user:
+      name: ${ADMIN_NAME}
+      password: ${ADMIN_PASS}
   
   docker:
     compose:

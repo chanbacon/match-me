@@ -1,5 +1,6 @@
 package kood.matchme.backend.feature.bio.dto.v1;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,46 +18,46 @@ import kood.matchme.backend.feature.common.annotations.EnumValue;
 public class BioGet {
   @NonNull
   @NotNull
-  String id;
+  private String id;
 
   @NonNull
   @NotNull
   @EnumValue(Gender.class)
-  String gender;
+  private String gender;
 
   @NonNull
   @NotNull
   @EnumValue(Role.class)
-  String role;
+  private String role;
 
   @NonNull
   @NotNull
-  @EnumValue(MusicGenre.class)
-  String musicGenre;
+  private List<@EnumValue(MusicGenre.class) String> musicGenres = new ArrayList<>();
 
   @NonNull
   @NotNull
-  @EnumValue(TravelPattern.class)
-  String travelPattern;
+  private List<@EnumValue(TravelPattern.class) String> travelPatterns = new ArrayList<>();
 
   @NonNull
   @NotNull
-  @Min(0)
-  @Max(7)
-  Integer talkativeLevel;
+  @Min(Bio.MIN_TALKATIVE_LEVEL)
+  @Max(Bio.MAX_TALKATIVE_LEVEL)
+  private Integer talkativeLevel;
 
   @NonNull
   @NotNull
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  String latitude;
+  @Min(City.LATITUDE_MIN)
+  @Max(City.LATITUDE_MAX)
+  private BigDecimal latitude;
 
   @NonNull
   @NotNull
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  String longitude;
+  @Min(City.LONGITUDE_MIN)
+  @Max(City.LONGITUDE_MAX)
+  private BigDecimal longitude;
 
   @Setter(AccessLevel.PROTECTED)
   @NonNull
   @NotNull
-  List<String> cities = new ArrayList<>();
+  private List<String> cities = new ArrayList<>();
 }

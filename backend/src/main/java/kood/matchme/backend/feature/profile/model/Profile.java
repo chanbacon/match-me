@@ -15,16 +15,16 @@ public class Profile {
   @Setter(AccessLevel.PROTECTED)
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  String id;
+  private String id;
 
   @NonNull
   @NotNull
   @Column(nullable = false)
-  String aboutMe;
+  private String aboutMe;
 
   @NonNull
   @NotNull
   @OneToOne(optional = false, fetch = FetchType.LAZY)
   @JoinColumn(nullable = false)
-  User user;
+  private User user;
 }

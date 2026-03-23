@@ -7,5 +7,5 @@ import lombok.*;
  */
 @Data
 public class ProfileUpdate {
-  String aboutMe;
+  private String aboutMe;
 }

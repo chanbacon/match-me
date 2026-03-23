@@ -10,9 +10,9 @@ import lombok.*;
 public class ProfileGet {
   @NonNull
   @NotNull
-  String id;
+  private String id;
 
   @NonNull
   @NotNull
-  String aboutMe;
+  private String aboutMe;
 }

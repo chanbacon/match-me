@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.*;
 
 import lombok.RequiredArgsConstructor;
 
-import kood.matchme.backend.feature.common.exceptions.ResourceNotFound;
 import kood.matchme.backend.feature.user.dto.UserGet;
 import kood.matchme.backend.feature.user.services.UserService;
 
@@ -17,9 +16,7 @@ public class UserController {
   private final UserService userService;
 
   @GetMapping("/{id}")
-  public ResponseEntity<UserGet> get(@PathVariable String id)
-      throws ResourceNotFound {
-
+  public ResponseEntity<UserGet> get(@PathVariable String id) {
     var user = userService.getById(id);
     return ResponseEntity.ok(user);
   }

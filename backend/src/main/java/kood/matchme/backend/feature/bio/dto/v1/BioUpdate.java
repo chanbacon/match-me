@@ -1,6 +1,6 @@
 package kood.matchme.backend.feature.bio.dto.v1;
 
-import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
 
 import jakarta.validation.constraints.*;
@@ -16,27 +16,25 @@ import kood.matchme.backend.feature.common.annotations.EnumValue;
 @Data
 public class BioUpdate {
   @EnumValue(Gender.class)
-  String gender;
+  private String gender;
 
   @EnumValue(Role.class)
-  String role;
+  private String role;
 
-  @EnumValue(MusicGenre.class)
-  String musicGenre;
+  private List<@EnumValue(MusicGenre.class) String> musicGenres;
+  private List<@EnumValue(TravelPattern.class) String> travelPatterns;
 
-  @EnumValue(TravelPattern.class)
-  String travelPattern;
+  @Min(Bio.MIN_TALKATIVE_LEVEL)
+  @Max(Bio.MAX_TALKATIVE_LEVEL)
+  private Integer talkativeLevel;
 
-  @Min(0)
-  @Max(7)
-  Integer talkativeLevel;
+  @Min(City.LATITUDE_MIN)
+  @Max(City.LATITUDE_MAX)
+  private BigDecimal latitude;
 
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  String latitude;
+  @Min(City.LONGITUDE_MIN)
+  @Max(City.LONGITUDE_MAX)
+  private BigDecimal longitude;
 
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  String longitude;
-
-  @Setter(AccessLevel.PROTECTED)
-  List<String> cities = new ArrayList<>();
+  private List<String> cities;
 }

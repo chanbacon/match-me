@@ -5,7 +5,7 @@ import lombok.*;
 @Data
 public class ErrorResponse {
   @NonNull
-  String error;
+  private String error;
 
   @Override
   public String toString() {

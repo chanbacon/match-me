@@ -5,5 +5,5 @@ import lombok.*;
 @Data
 public class AuthResponse {
   @NonNull
-  String accessToken;
+  private String accessToken;
 }

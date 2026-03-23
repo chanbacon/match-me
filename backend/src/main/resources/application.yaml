@@ -4,19 +4,14 @@ spring:
     version: 0.1
 
   profiles:
-    # change to 'prod' before release
     default: dev
 
   server:
     port: 8080
 
-# logging:
-#   level:
-#     org:
-#       springframework:
-#         web: DEBUG
-#         security: TRACE
+  jpa:
+    open-in-view: false
 
 jwt:
-  secret: 906bd02a6f961746d08c7c65d427646502750f0233e6d04bc82d580bf24e080111807e5ce68c3c320598c2b4c0994d917371df5ad10eabdaaf74acb0ab9c4241
+  secret: ${JWT_SECRET:906bd02a6f961746d08c7c65d427646502750f0233e6d04bc82d580bf24e080111807e5ce68c3c320598c2b4c0994d917371df5ad10eabdaaf74acb0ab9c4241}
   accessTokenDurationMinutes: 60

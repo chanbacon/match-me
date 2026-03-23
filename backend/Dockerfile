@@ -1,7 +1,11 @@
 FROM gradle:9-jdk21-alpine AS builder
 WORKDIR /app
-COPY . .
-RUN ./gradlew bootJar --no-daemon
+
+COPY build.gradle.kts settings.gradle.kts ./
+RUN gradle dependencies --no-daemon
+
+COPY src ./src
+RUN gradle bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

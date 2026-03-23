@@ -1,19 +1,31 @@
 package kood.matchme.backend.feature.city.dto.v1;
 
+import java.math.BigDecimal;
+
+import jakarta.validation.constraints.*;
 import lombok.*;
 
-@Setter
-@RequiredArgsConstructor
+import kood.matchme.backend.feature.city.model.City;
+
+@Data
 public class CityGet {
   @NonNull
-  String id;
+  @NotBlank
+  private String id;
 
   @NonNull
-  String name;
+  @NotBlank
+  private String name;
 
   @NonNull
-  String latitude;
+  @NotNull
+  @Min(City.LATITUDE_MIN)
+  @Max(City.LATITUDE_MAX)
+  private BigDecimal latitude;
 
   @NonNull
-  String longtitude;
+  @NotNull
+  @Min(City.LONGITUDE_MIN)
+  @Max(City.LONGITUDE_MAX)
+  private BigDecimal longitude;
 }

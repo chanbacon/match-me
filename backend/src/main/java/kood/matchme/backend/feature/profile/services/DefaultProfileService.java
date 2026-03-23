@@ -1,7 +1,5 @@
 package kood.matchme.backend.feature.profile.services;
 
-import java.beans.Transient;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +23,7 @@ public class DefaultProfileService implements ProfileService {
   private final ProfileRepository profileRepository;
   private final ProfileMapper profileMapper;
 
-  @Transient
+  @Transactional(readOnly = true)
   @Override
   public ProfileGet getByUserId(String userId) {
     var user = getUser(userId);

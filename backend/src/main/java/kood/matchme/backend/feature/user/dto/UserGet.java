@@ -7,8 +7,8 @@ import lombok.*;
 public class UserGet {
   @NonNull
   @NotNull
-  String id;
+  private String id;
 
-  String name;
-  String profilePictureUrl;
+  private String name;
+  private String profilePictureUrl;
 }

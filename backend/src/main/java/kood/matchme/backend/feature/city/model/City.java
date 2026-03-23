@@ -1,5 +1,6 @@
 package kood.matchme.backend.feature.city.model;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,29 +16,34 @@ import kood.matchme.backend.feature.bio.model.Bio;
 @RequiredArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class City {
-  public static final String GEO_COORD_REGEXP = "^-?\\d+(\\.\\d+)?";
+  public static final long LATITUDE_MIN = -90;
+  public static final long LATITUDE_MAX = 90;
+  public static final long LONGITUDE_MIN = -180;
+  public static final long LONGITUDE_MAX = 180;
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  String id;
+  private String id;
 
   @NonNull
   @NotBlank
   @Column(nullable = false)
-  String name;
+  private String name;
 
   @NonNull
-  @NotBlank
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  @Column(nullable = false)
-  String latitude;
+  @NotNull
+  @Min(City.LATITUDE_MIN)
+  @Max(City.LATITUDE_MAX)
+  @Column(nullable = false, precision = 9, scale = 6)
+  private BigDecimal latitude;
 
   @NonNull
-  @NotBlank
-  @Pattern(regexp = City.GEO_COORD_REGEXP)
-  @Column(nullable = false)
-  String longitude;
+  @NotNull
+  @Min(City.LONGITUDE_MIN)
+  @Max(City.LONGITUDE_MAX)
+  @Column(nullable = false, precision = 9, scale = 6)
+  private BigDecimal longitude;
 
   @ManyToMany(mappedBy = "cities")
-  List<Bio> bios = new ArrayList<>();
+  private List<Bio> bios = new ArrayList<>();
 }

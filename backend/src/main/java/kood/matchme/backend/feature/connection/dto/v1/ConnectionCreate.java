@@ -3,14 +3,16 @@ package kood.matchme.backend.feature.connection.dto.v1;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+/**
+ * DTO for POST/PUT requests
+ */
 @Data
 public class ConnectionCreate {
+  @NonNull
   @NotBlank
-  String initiatorId;
+  private String initiatorId;
 
+  @NonNull
   @NotBlank
-  String receiverId;
-
-  @NotBlank
-  String status;
+  private String receiverId;
 }

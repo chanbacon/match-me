@@ -3,6 +3,7 @@ package kood.matchme.backend.feature.user.model;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -25,42 +26,46 @@ public class User {
   @Setter(AccessLevel.PROTECTED)
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  String id;
+  private String id;
 
   @NonNull
   @Column(unique = true, nullable = false)
-  String email;
+  private String email;
 
   @NonNull
   @Column(nullable = false)
-  String passwordHash;
+  private String passwordHash;
 
-  String name;
-  String profilePictureUrl = "/images/default.jpg";
+  private String name;
+  private String profilePictureUrl = "/images/default.jpg";
 
   @NotNull
   @Column(nullable = false)
-  Instant createdAt;
-  Instant deletedAt;
+  private Instant createdAt;
+  private Instant deletedAt;
 
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  Profile profile;
+  private Profile profile;
 
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  Bio bio;
+  private Bio bio;
 
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  Preference preference;
+  private Preference preference;
 
-  // TODO think about it
+  @Getter(AccessLevel.PROTECTED)
   @Setter(AccessLevel.PROTECTED)
-  @OneToMany(mappedBy = "user1", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  List<Connection> connections1 = new ArrayList<>();
+  @OneToMany(mappedBy = "smallerId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  private List<Connection> connectionsAsSmallerId = new ArrayList<>();
 
-  // TODO think about it
+  @Getter(AccessLevel.PROTECTED)
   @Setter(AccessLevel.PROTECTED)
-  @OneToMany(mappedBy = "user2", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  List<Connection> connections2 = new ArrayList<>();
+  @OneToMany(mappedBy = "biggerId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  private List<Connection> connectionsAsBiggerId = new ArrayList<>();
+
+  public List<Connection> getConnections() {
+    return Stream.concat(connectionsAsSmallerId.stream(), connectionsAsBiggerId.stream()).toList();
+  }
 
   @PrePersist
   protected void onPrePersist() {

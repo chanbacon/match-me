@@ -1,12 +1,11 @@
 package kood.matchme.backend.feature.user.services;
 
-import java.beans.Transient;
 import java.util.List;
 import java.util.Random;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,6 +24,14 @@ public class DefaultUserService implements UserService {
   private final UserRepository userRepository;
   private final UserMapper userMapper;
 
+  @Transactional(readOnly = true)
+  @Override
+  public UserGet getById(String id) {
+    var user = userRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFound("User does not exist"));
+    return userMapper.toGet(user);
+  }
+
   @Transactional
   @Override
   public UserGet create(String email, String passwordHash) throws EmailTakenException {
@@ -36,14 +43,6 @@ public class DefaultUserService implements UserService {
     var saved = userRepository.save(user);
 
     return userMapper.toGet(saved);
-  }
-
-  @Transient
-  @Override
-  public UserGet getById(String id) {
-    var user = userRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFound("User does not exist"));
-    return userMapper.toGet(user);
   }
 
   private static final List<String> firstNames = List.of(

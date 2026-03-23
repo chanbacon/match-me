@@ -1,11 +1,11 @@
 spring:
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
 
   security:
     user:
-      name: user
+      name: admin
       password: 1234
 
   docker:

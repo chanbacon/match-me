@@ -9,7 +9,7 @@ import lombok.*;
 import kood.matchme.backend.feature.user.model.User;
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = { "user1_id", "user2_id" }))
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = { "smaller_id", "bigger_id" }))
 @Getter
 @Setter
 @RequiredArgsConstructor
@@ -18,42 +18,63 @@ public class Connection {
   @Setter(AccessLevel.PROTECTED)
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
-  String id;
+  private String id;
 
-  // smaller id
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
   @NonNull
   @NotNull
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  @JoinColumn(nullable = false)
-  User user1;
+  @JoinColumn(name = "smaller_id", nullable = false)
+  private User smallerId;
 
-  // bigger id
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
   @NonNull
   @NotNull
   @ManyToOne(optional = false, fetch = FetchType.LAZY)
-  @JoinColumn(nullable = false)
-  User user2;
+  @JoinColumn(name = "bigger_id", nullable = false)
+  private User biggerId;
 
   @NotNull
   @NotNull
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  ConnectionStatus status = ConnectionStatus.Pending;
+  private ConnectionStatus status = ConnectionStatus.Pending;
 
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
   @NonNull
   @NotNull
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  ConnectionInitiator initiator;
+  private ConnectionInitiator initiatedBy;
 
   @NotNull
   @Column(nullable = false)
-  Instant initiatedAt;
-  Instant acceptedAt;
-  Instant removedAt;
+  private Instant initiatedAt;
+  private Instant acceptedAt;
+  private Instant rejectedAt;
 
   @PrePersist
   protected void onPrePersist() {
     this.initiatedAt = Instant.now();
   }
+
+  public User getInitiator() {
+    if (initiatedBy == ConnectionInitiator.Smaller) {
+      return smallerId;
+    } else {
+      return biggerId;
+    }
+  }
+
+  public User getReceiver() {
+    if (initiatedBy == ConnectionInitiator.Smaller) {
+      return biggerId;
+    } else {
+      return smallerId;
+    }
+  }
+
 }

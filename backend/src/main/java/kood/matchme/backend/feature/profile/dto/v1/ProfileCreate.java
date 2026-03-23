@@ -10,5 +10,5 @@ import lombok.*;
 public class ProfileCreate {
   @NonNull
   @NotNull
-  String aboutMe;
+  private String aboutMe;
 }

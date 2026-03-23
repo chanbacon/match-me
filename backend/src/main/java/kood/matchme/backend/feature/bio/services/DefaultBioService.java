@@ -1,7 +1,5 @@
 package kood.matchme.backend.feature.bio.services;
 
-import java.beans.Transient;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +23,7 @@ public class DefaultBioService implements BioService {
   private final BioRepository bioRepository;
   private final BioMapper bioMapper;
 
-  @Transient
+  @Transactional(readOnly = true)
   @Override
   public BioGet getByUserId(String userId) {
     var user = getUser(userId);

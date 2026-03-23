@@ -60,6 +60,9 @@ public abstract class BioMapper {
    * ensures that all supplied ids are valid
    */
   protected List<City> decodeCities(List<String> cityIds) {
+    if (cityIds == null)
+      return null;
+
     var cities = cityRepository.findAllById(cityIds);
 
     var foundIds = cities.stream()

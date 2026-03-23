@@ -13,7 +13,7 @@ import jakarta.validation.Payload;
  * 
  * Supports validation with `@Valid`
  */
-@Target({ ElementType.FIELD, ElementType.PARAMETER })
+@Target({ ElementType.FIELD, ElementType.PARAMETER, ElementType.TYPE_USE })
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = EnumValidator.class)
 public @interface EnumValue {

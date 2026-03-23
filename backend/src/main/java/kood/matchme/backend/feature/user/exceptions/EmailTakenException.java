@@ -4,6 +4,6 @@ import lombok.*;
 
 @Getter
 @AllArgsConstructor
-public class EmailTakenException extends Exception {
-  String email;
+public class EmailTakenException extends RuntimeException {
+  private String email;
 }
