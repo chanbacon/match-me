@@ -21,6 +21,8 @@ import {
   createMyProfile,
   updateMyProfile,
   uploadMyAvatar,
+  getCities,
+  type CityData,
 } from "./profileService";
 
 import type { BioData, CreateBioRequest } from "../../shared/types/bio";
@@ -34,20 +36,23 @@ export default function ProfilePage() {
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [preference, setPreference] = useState<PreferenceData | null>(null);
+  const [cities, setCities] = useState<CityData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
-        const [bioData, profileData, preferenceData] = await Promise.all([
+        const [bioData, profileData, preferenceData, citiesData] = await Promise.all([
           getUserBio(),
           getMyProfile(),
           getUserPreference(),
+          getCities(),
         ]);
 
         setBio(bioData);
         setProfile(profileData);
         setPreference(preferenceData);
+        setCities(citiesData);
       } catch (error) {
         console.error("Failed to load profile page data", error);
       } finally {
@@ -127,7 +132,7 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <BioForm bio={bio} onSave={handleBioSave} />
+      <BioForm bio={bio} cities={cities} onSave={handleBioSave} />
 
       <PreferenceForm preference={preference} onSave={handlePreferenceSave} />
     </div>
