@@ -1,7 +1,7 @@
 import type { Api } from "./apiTypes";
 
 export const mockApi: Api = {
-  async register(email, password) {
+  async register(email, _password) {
     if (email === "already_registered_email@abc.com") {
       throw new Error("Email already registered");
     }
