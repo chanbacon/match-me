@@ -8,8 +8,16 @@ import type {
   TravelPattern,
 } from "../../shared/types/bio";
 
+type CityOption = {
+  id: string;
+  name: string;
+  latitude: string;
+  longitude: string;
+};
+
 type Props = {
   bio: BioData | null;
+  cities: CityOption[];
   onSave: (data: CreateBioRequest) => Promise<void>;
 };
 
@@ -33,19 +41,19 @@ const travelPatterns: TravelPattern[] = [
   "EventBased",
 ];
 
-export default function BioForm({ bio, onSave }: Props) {
+export default function BioForm({ bio, cities, onSave }: Props) {
   const [form, setForm] = useState<CreateBioRequest>({
     gender: "Other",
     role: "Both",
-    musicGenre: "Rock",
-    travelPattern: "Daily",
+    musicGenres: ["Rock"],
+    travelPatterns: ["Daily"],
     talkativeLevel: 0,
     latitude: "",
     longitude: "",
     cities: [],
   });
 
-  const [citiesInput, setCitiesInput] = useState("");
+  const [selectedCityId, setSelectedCityId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -55,16 +63,19 @@ export default function BioForm({ bio, onSave }: Props) {
     setForm({
       gender: bio.gender,
       role: bio.role,
-      musicGenre: bio.musicGenre,
-      travelPattern: bio.travelPattern,
+      musicGenres: bio.musicGenres,
+      travelPatterns: bio.travelPatterns,
       talkativeLevel: bio.talkativeLevel,
       latitude: bio.latitude,
       longitude: bio.longitude,
       cities: bio.cities,
     });
 
-    setCitiesInput(bio.cities.join(", "));
-  }, [bio]);
+    if (bio.cities.length > 0) {
+      const matchingCity = cities.find((city) => city.name === bio.cities[0]);
+      setSelectedCityId(matchingCity?.id ?? "");
+    }
+  }, [bio, cities]);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -77,7 +88,43 @@ export default function BioForm({ bio, onSave }: Props) {
     }));
   }
 
-  async function handleUseCurrentLocation() {
+  function handleMultiSelectChange<T extends string>(
+    e: React.ChangeEvent<HTMLSelectElement>,
+    field: "musicGenres" | "travelPatterns"
+  ) {
+    const values = Array.from(e.target.selectedOptions, (option) => option.value as T);
+
+    setForm((prev) => ({
+      ...prev,
+      [field]: values,
+    }));
+  }
+
+  function handleCityChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const cityId = e.target.value;
+    setSelectedCityId(cityId);
+
+    const selectedCity = cities.find((city) => city.id === cityId);
+
+    if (!selectedCity) {
+      setForm((prev) => ({
+        ...prev,
+        cities: [],
+        latitude: "",
+        longitude: "",
+      }));
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      cities: [selectedCity.name],
+      latitude: selectedCity.latitude,
+      longitude: selectedCity.longitude,
+    }));
+  }
+
+  function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
       setMessage("Geolocation is not supported by your browser.");
       return;
@@ -85,10 +132,12 @@ export default function BioForm({ bio, onSave }: Props) {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        setSelectedCityId("");
         setForm((prev) => ({
           ...prev,
           latitude: String(position.coords.latitude),
           longitude: String(position.coords.longitude),
+          cities: [],
         }));
         setMessage("Location updated.");
       },
@@ -104,15 +153,7 @@ export default function BioForm({ bio, onSave }: Props) {
 
     try {
       setIsSaving(true);
-
-      await onSave({
-        ...form,
-        cities: citiesInput
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean),
-      });
-
+      await onSave(form);
       setMessage("Bio saved successfully.");
     } catch (error) {
       console.error(error);
@@ -149,30 +190,30 @@ export default function BioForm({ bio, onSave }: Props) {
       </div>
 
       <div>
-        <label>Music Genre</label>
+        <label>Music Genres</label>
         <select
-          name="musicGenre"
-          value={form.musicGenre}
-          onChange={handleChange}
+          multiple
+          value={form.musicGenres}
+          onChange={(e) => handleMultiSelectChange<MusicGenre>(e, "musicGenres")}
         >
-          {musicGenres.map((g) => (
-            <option key={g} value={g}>
-              {g}
+          {musicGenres.map((genre) => (
+            <option key={genre} value={genre}>
+              {genre}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label>Travel Pattern</label>
+        <label>Travel Patterns</label>
         <select
-          name="travelPattern"
-          value={form.travelPattern}
-          onChange={handleChange}
+          multiple
+          value={form.travelPatterns}
+          onChange={(e) => handleMultiSelectChange<TravelPattern>(e, "travelPatterns")}
         >
-          {travelPatterns.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          {travelPatterns.map((pattern) => (
+            <option key={pattern} value={pattern}>
+              {pattern}
             </option>
           ))}
         </select>
@@ -191,23 +232,15 @@ export default function BioForm({ bio, onSave }: Props) {
       </div>
 
       <div>
-        <label>Latitude</label>
-        <input
-          name="latitude"
-          type="text"
-          value={form.latitude}
-          onChange={handleChange}
-        />
-      </div>
-
-      <div>
-        <label>Longitude</label>
-        <input
-          name="longitude"
-          type="text"
-          value={form.longitude}
-          onChange={handleChange}
-        />
+        <label>City</label>
+        <select value={selectedCityId} onChange={handleCityChange}>
+          <option value="">Select a city</option>
+          {cities.map((city) => (
+            <option key={city.id} value={city.id}>
+              {city.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
@@ -217,12 +250,13 @@ export default function BioForm({ bio, onSave }: Props) {
       </div>
 
       <div>
-        <label>Cities (comma separated)</label>
-        <input
-          placeholder="Tallinn, Tartu"
-          value={citiesInput}
-          onChange={(e) => setCitiesInput(e.target.value)}
-        />
+        <label>Latitude</label>
+        <input type="text" value={form.latitude} readOnly />
+      </div>
+
+      <div>
+        <label>Longitude</label>
+        <input type="text" value={form.longitude} readOnly />
       </div>
 
       <button type="submit" disabled={isSaving}>
