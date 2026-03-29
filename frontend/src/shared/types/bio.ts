@@ -24,8 +24,8 @@ export type BioData = {
   musicGenres: MusicGenre[];
   travelPatterns: TravelPattern[];
   talkativeLevel: number;
-  latitude: string;
-  longitude: string;
+  latitude: number;
+  longitude: number;
   cities: string[];
 };
 
@@ -35,8 +35,8 @@ export type CreateBioRequest = {
   musicGenres: MusicGenre[];
   travelPatterns: TravelPattern[];
   talkativeLevel: number;
-  latitude: string;
-  longitude: string;
+  latitude: number;
+  longitude: number;
   cities: string[];
 };
 

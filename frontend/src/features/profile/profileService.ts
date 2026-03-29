@@ -4,8 +4,8 @@ import type { ProfileData, UpdateProfileRequest } from "../../shared/types/user"
 export type CityData = {
   id: string;
   name: string;
-  latitude: string;
-  longitude: string;
+  latitude: number;
+  longitude: number;
 };
 
 function getUserIdFromToken(): string {
