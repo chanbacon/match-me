@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import type {
-  Gender,
-  Role,
-  MusicGenre,
-  TravelPattern,
-} from "../../shared/types/bio";
+import type { Gender, Role } from "../../shared/types/bio";
 import type {
   PreferenceData,
   CreatePreferenceRequest,
@@ -15,38 +10,16 @@ type Props = {
   onSave: (data: CreatePreferenceRequest) => Promise<void>;
 };
 
-type ArrayPreferenceKey =
-  | "genders"
-  | "roles"
-  | "travelPatterns"
-  | "musicGenres";
+type ArrayPreferenceKey = "genders" | "roles";
 
 const genders: Gender[] = ["Male", "Female", "Other"];
 const roles: Role[] = ["Driver", "Passenger", "Both"];
-const musicGenres: MusicGenre[] = [
-  "Rock",
-  "Metal",
-  "Pop",
-  "Jazz",
-  "Rap",
-  "Classical",
-];
-const travelPatterns: TravelPattern[] = [
-  "Daily",
-  "Hybrid",
-  "Weekend",
-  "Flexible",
-  "EventBased",
-];
 
 export default function PreferenceForm({ preference, onSave }: Props) {
   const [form, setForm] = useState<CreatePreferenceRequest>({
     genders: [],
     roles: [],
     radius: 10,
-    travelPatterns: [],
-    musicGenres: [],
-    talkativeLevel: 0,
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -54,20 +27,18 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
   useEffect(() => {
     if (!preference) return;
+
     setForm({
       genders: preference.genders,
       roles: preference.roles,
       radius: preference.radius,
-      travelPatterns: preference.travelPatterns,
-      musicGenres: preference.musicGenres,
-      talkativeLevel: preference.talkativeLevel,
     });
   }, [preference]);
 
   function toggleArrayValue<T extends string>(
-  key: ArrayPreferenceKey,
-  value: T
-) {
+    key: ArrayPreferenceKey,
+    value: T
+  ) {
     setForm((prev: CreatePreferenceRequest) => {
       const current = prev[key] as T[];
       const exists = current.includes(value);
@@ -83,6 +54,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
   function handleNumberChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
+
     setForm((prev: CreatePreferenceRequest) => ({
       ...prev,
       [name]: Number(value),
@@ -99,7 +71,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
       setMessage("Preference saved successfully.");
     } catch (error) {
       console.error(error);
-      setMessage("Preference backend is probably not ready yet.");
+      setMessage("Failed to save preference.");
     } finally {
       setIsSaving(false);
     }
@@ -138,52 +110,12 @@ export default function PreferenceForm({ preference, onSave }: Props) {
       </div>
 
       <div>
-        <h3>Preferred music genres</h3>
-        {musicGenres.map((g) => (
-          <label key={g} style={{ display: "block" }}>
-            <input
-              type="checkbox"
-              checked={form.musicGenres.includes(g)}
-              onChange={() => toggleArrayValue("musicGenres", g)}
-            />
-            {g}
-          </label>
-        ))}
-      </div>
-
-      <div>
-        <h3>Preferred travel patterns</h3>
-        {travelPatterns.map((t) => (
-          <label key={t} style={{ display: "block" }}>
-            <input
-              type="checkbox"
-              checked={form.travelPatterns.includes(t)}
-              onChange={() => toggleArrayValue("travelPatterns", t)}
-            />
-            {t}
-          </label>
-        ))}
-      </div>
-
-      <div>
         <label>Maximum radius</label>
         <input
           name="radius"
           type="number"
           min={1}
           value={form.radius}
-          onChange={handleNumberChange}
-        />
-      </div>
-
-      <div>
-        <label>Preferred talkative level</label>
-        <input
-          name="talkativeLevel"
-          type="number"
-          min={0}
-          max={7}
-          value={form.talkativeLevel}
           onChange={handleNumberChange}
         />
       </div>

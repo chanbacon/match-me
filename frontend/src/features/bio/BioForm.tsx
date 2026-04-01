@@ -8,8 +8,16 @@ import type {
   TravelPattern,
 } from "../../shared/types/bio";
 
+type CityOption = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+};
+
 type Props = {
   bio: BioData | null;
+  cities: CityOption[];
   onSave: (data: CreateBioRequest) => Promise<void>;
 };
 
@@ -33,19 +41,19 @@ const travelPatterns: TravelPattern[] = [
   "EventBased",
 ];
 
-export default function BioForm({ bio, onSave }: Props) {
+export default function BioForm({ bio, cities, onSave }: Props) {
   const [form, setForm] = useState<CreateBioRequest>({
     gender: "Other",
     role: "Both",
-    musicGenre: "Rock",
-    travelPattern: "Daily",
+    musicGenres: ["Rock"],
+    travelPatterns: ["Daily"],
     talkativeLevel: 0,
-    latitude: "",
-    longitude: "",
+    latitude: 0,
+    longitude: 0,
     cities: [],
   });
 
-  const [citiesInput, setCitiesInput] = useState("");
+  const [selectedCityId, setSelectedCityId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -55,15 +63,13 @@ export default function BioForm({ bio, onSave }: Props) {
     setForm({
       gender: bio.gender,
       role: bio.role,
-      musicGenre: bio.musicGenre,
-      travelPattern: bio.travelPattern,
+      musicGenres: bio.musicGenres,
+      travelPatterns: bio.travelPatterns,
       talkativeLevel: bio.talkativeLevel,
       latitude: bio.latitude,
       longitude: bio.longitude,
       cities: bio.cities,
     });
-
-    setCitiesInput(bio.cities.join(", "));
   }, [bio]);
 
   function handleChange(
@@ -77,25 +83,66 @@ export default function BioForm({ bio, onSave }: Props) {
     }));
   }
 
-  async function handleUseCurrentLocation() {
+  function handleMultiSelectChange<T extends string>(
+    e: React.ChangeEvent<HTMLSelectElement>,
+    field: "musicGenres" | "travelPatterns"
+  ) {
+    const values = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value as T
+    );
+
+    setForm((prev) => ({
+      ...prev,
+      [field]: values,
+    }));
+  }
+
+  function handleCityChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const cityId = e.target.value;
+    setSelectedCityId(cityId);
+
+    const selectedCity = cities.find((c) => c.id === cityId);
+
+    if (!selectedCity) return;
+
+    setForm((prev) => ({
+      ...prev,
+      latitude: selectedCity.latitude,
+      longitude: selectedCity.longitude,
+    }));
+  }
+
+  function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
-      setMessage("Geolocation is not supported by your browser.");
+      setMessage("Geolocation is not supported.");
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      (pos) => {
+        setSelectedCityId("");
         setForm((prev) => ({
           ...prev,
-          latitude: String(position.coords.latitude),
-          longitude: String(position.coords.longitude),
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
         }));
         setMessage("Location updated.");
       },
-      () => {
-        setMessage("Could not get your location.");
-      }
+      () => setMessage("Could not get location")
     );
+  }
+
+  function handleCitiesChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const values = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value
+    );
+
+    setForm((prev) => ({
+      ...prev,
+      cities: values,
+    }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -104,18 +151,10 @@ export default function BioForm({ bio, onSave }: Props) {
 
     try {
       setIsSaving(true);
-
-      await onSave({
-        ...form,
-        cities: citiesInput
-          .split(",")
-          .map((c) => c.trim())
-          .filter(Boolean),
-      });
-
+      await onSave(form);
       setMessage("Bio saved successfully.");
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
       setMessage("Failed to save bio.");
     } finally {
       setIsSaving(false);
@@ -126,106 +165,89 @@ export default function BioForm({ bio, onSave }: Props) {
     <form onSubmit={handleSubmit}>
       <h2>Bio</h2>
 
-      <div>
-        <label>Gender</label>
-        <select name="gender" value={form.gender} onChange={handleChange}>
-          {genders.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label>Gender</label>
+      <select name="gender" value={form.gender} onChange={handleChange}>
+        {genders.map((g) => (
+          <option key={g}>{g}</option>
+        ))}
+      </select>
 
-      <div>
-        <label>Role</label>
-        <select name="role" value={form.role} onChange={handleChange}>
-          {roles.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label>Role</label>
+      <select name="role" value={form.role} onChange={handleChange}>
+        {roles.map((r) => (
+          <option key={r}>{r}</option>
+        ))}
+      </select>
 
-      <div>
-        <label>Music Genre</label>
-        <select
-          name="musicGenre"
-          value={form.musicGenre}
-          onChange={handleChange}
-        >
-          {musicGenres.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label>Music Genres</label>
+      <select
+        multiple
+        value={form.musicGenres}
+        onChange={(e) =>
+          handleMultiSelectChange<MusicGenre>(e, "musicGenres")
+        }
+      >
+        {musicGenres.map((g) => (
+          <option key={g}>{g}</option>
+        ))}
+      </select>
 
-      <div>
-        <label>Travel Pattern</label>
-        <select
-          name="travelPattern"
-          value={form.travelPattern}
-          onChange={handleChange}
-        >
-          {travelPatterns.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label>Travel Patterns</label>
+      <select
+        multiple
+        value={form.travelPatterns}
+        onChange={(e) =>
+          handleMultiSelectChange<TravelPattern>(e, "travelPatterns")
+        }
+      >
+        {travelPatterns.map((t) => (
+          <option key={t}>{t}</option>
+        ))}
+      </select>
 
-      <div>
-        <label>Talkative Level (0–7)</label>
-        <input
-          name="talkativeLevel"
-          type="number"
-          min={0}
-          max={7}
-          value={form.talkativeLevel}
-          onChange={handleChange}
-        />
-      </div>
+      <label>Talkative Level</label>
+      <input
+        type="number"
+        name="talkativeLevel"
+        value={form.talkativeLevel}
+        min={0}
+        max={7}
+        onChange={handleChange}
+      />
 
-      <div>
-        <label>Latitude</label>
-        <input
-          name="latitude"
-          type="text"
-          value={form.latitude}
-          onChange={handleChange}
-        />
-      </div>
+      {/* CURRENT LOCATION */}
+      <label>Current City</label>
+      <select value={selectedCityId} onChange={handleCityChange}>
+        <option value="">Select city</option>
+        {cities.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
 
-      <div>
-        <label>Longitude</label>
-        <input
-          name="longitude"
-          type="text"
-          value={form.longitude}
-          onChange={handleChange}
-        />
-      </div>
+      <button type="button" onClick={handleUseCurrentLocation}>
+        Use current location
+      </button>
 
-      <div>
-        <button type="button" onClick={handleUseCurrentLocation}>
-          Use current location
-        </button>
-      </div>
+      {/* FREQUENT DESTINATIONS */}
+      <label>Frequent travel destinations</label>
+      <select
+        multiple
+        value={form.cities}
+        onChange={handleCitiesChange}
+      >
+        {cities.map((c) => (
+          <option key={c.id} value={c.name}>
+            {c.name}
+          </option>
+        ))}
+      </select>
 
-      <div>
-        <label>Cities (comma separated)</label>
-        <input
-          placeholder="Tallinn, Tartu"
-          value={citiesInput}
-          onChange={(e) => setCitiesInput(e.target.value)}
-        />
-      </div>
+      <p>Latitude: {form.latitude}</p>
+      <p>Longitude: {form.longitude}</p>
 
-      <button type="submit" disabled={isSaving}>
+      <button disabled={isSaving}>
         {isSaving ? "Saving..." : "Save Bio"}
       </button>
 
