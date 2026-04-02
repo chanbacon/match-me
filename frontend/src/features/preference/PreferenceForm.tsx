@@ -10,15 +10,13 @@ type Props = {
   onSave: (data: CreatePreferenceRequest) => Promise<void>;
 };
 
-type ArrayPreferenceKey = "genders" | "roles";
-
 const genders: Gender[] = ["Male", "Female", "Other"];
 const roles: Role[] = ["Driver", "Passenger", "Both"];
 
 export default function PreferenceForm({ preference, onSave }: Props) {
   const [form, setForm] = useState<CreatePreferenceRequest>({
     genders: [],
-    roles: [],
+    role: "Both",
     radius: 10,
   });
 
@@ -30,34 +28,39 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
     setForm({
       genders: preference.genders,
-      roles: preference.roles,
+      role: preference.role,
       radius: preference.radius,
     });
   }, [preference]);
 
-  function toggleArrayValue<T extends string>(
-    key: ArrayPreferenceKey,
-    value: T
-  ) {
-    setForm((prev: CreatePreferenceRequest) => {
-      const current = prev[key] as T[];
-      const exists = current.includes(value);
+  function toggleGender(value: Gender) {
+    setForm((prev) => {
+      const exists = prev.genders.includes(value);
 
       return {
         ...prev,
-        [key]: exists
-          ? current.filter((item) => item !== value)
-          : [...current, value],
+        genders: exists
+          ? prev.genders.filter((item) => item !== value)
+          : [...prev.genders, value],
       };
     });
   }
 
-  function handleNumberChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const { name, value } = e.target;
+  function handleRoleChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const value = e.target.value as Role;
 
-    setForm((prev: CreatePreferenceRequest) => ({
+    setForm((prev) => ({
       ...prev,
-      [name]: Number(value),
+      role: value,
+    }));
+  }
+
+  function handleRadiusChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const value = Number(e.target.value);
+
+    setForm((prev) => ({
+      ...prev,
+      radius: value,
     }));
   }
 
@@ -88,7 +91,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
             <input
               type="checkbox"
               checked={form.genders.includes(g)}
-              onChange={() => toggleArrayValue("genders", g)}
+              onChange={() => toggleGender(g)}
             />
             {g}
           </label>
@@ -96,17 +99,14 @@ export default function PreferenceForm({ preference, onSave }: Props) {
       </div>
 
       <div>
-        <h3>Preferred roles</h3>
-        {roles.map((r) => (
-          <label key={r} style={{ display: "block" }}>
-            <input
-              type="checkbox"
-              checked={form.roles.includes(r)}
-              onChange={() => toggleArrayValue("roles", r)}
-            />
-            {r}
-          </label>
-        ))}
+        <h3>Preferred role</h3>
+        <select value={form.role} onChange={handleRoleChange}>
+          {roles.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
@@ -116,7 +116,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
           type="number"
           min={1}
           value={form.radius}
-          onChange={handleNumberChange}
+          onChange={handleRadiusChange}
         />
       </div>
 
