@@ -104,7 +104,14 @@ export default function BioForm({ bio, cities, onSave }: Props) {
 
     const selectedCity = cities.find((c) => c.id === cityId);
 
-    if (!selectedCity) return;
+    if (!selectedCity) {
+      setForm((prev) => ({
+        ...prev,
+        latitude: 0,
+        longitude: 0,
+      }));
+      return;
+    }
 
     setForm((prev) => ({
       ...prev,
@@ -168,14 +175,18 @@ export default function BioForm({ bio, cities, onSave }: Props) {
       <label>Gender</label>
       <select name="gender" value={form.gender} onChange={handleChange}>
         {genders.map((g) => (
-          <option key={g}>{g}</option>
+          <option key={g} value={g}>
+            {g}
+          </option>
         ))}
       </select>
 
       <label>Role</label>
       <select name="role" value={form.role} onChange={handleChange}>
         {roles.map((r) => (
-          <option key={r}>{r}</option>
+          <option key={r} value={r}>
+            {r}
+          </option>
         ))}
       </select>
 
@@ -188,7 +199,9 @@ export default function BioForm({ bio, cities, onSave }: Props) {
         }
       >
         {musicGenres.map((g) => (
-          <option key={g}>{g}</option>
+          <option key={g} value={g}>
+            {g}
+          </option>
         ))}
       </select>
 
@@ -201,7 +214,9 @@ export default function BioForm({ bio, cities, onSave }: Props) {
         }
       >
         {travelPatterns.map((t) => (
-          <option key={t}>{t}</option>
+          <option key={t} value={t}>
+            {t}
+          </option>
         ))}
       </select>
 
@@ -215,7 +230,6 @@ export default function BioForm({ bio, cities, onSave }: Props) {
         onChange={handleChange}
       />
 
-      {/* CURRENT LOCATION */}
       <label>Current City</label>
       <select value={selectedCityId} onChange={handleCityChange}>
         <option value="">Select city</option>
@@ -230,22 +244,17 @@ export default function BioForm({ bio, cities, onSave }: Props) {
         Use current location
       </button>
 
-      {/* FREQUENT DESTINATIONS */}
+      <p>Latitude: {form.latitude}</p>
+      <p>Longitude: {form.longitude}</p>
+
       <label>Frequent travel destinations</label>
-      <select
-        multiple
-        value={form.cities}
-        onChange={handleCitiesChange}
-      >
+      <select multiple value={form.cities} onChange={handleCitiesChange}>
         {cities.map((c) => (
           <option key={c.id} value={c.name}>
             {c.name}
           </option>
         ))}
       </select>
-
-      <p>Latitude: {form.latitude}</p>
-      <p>Longitude: {form.longitude}</p>
 
       <button disabled={isSaving}>
         {isSaving ? "Saving..." : "Save Bio"}
