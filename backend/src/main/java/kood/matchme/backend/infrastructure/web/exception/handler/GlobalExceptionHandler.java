@@ -1,5 +1,6 @@
 package kood.matchme.backend.infrastructure.web.exception.handler;
 
+import java.io.FileNotFoundException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -67,4 +68,14 @@ public class GlobalExceptionHandler {
         .body(ErrorResponse.fromString(ex.getMessage()));
   }
 
+  @ExceptionHandler(FileNotFoundException.class)
+  public ResponseEntity<String> handleFileNotFound(FileNotFoundException ex) {
+    var message = ex.getMessage().startsWith("images/")
+        ? "Image not found"
+        : ex.getMessage();
+    return ResponseEntity
+        .status(HttpStatus.NOT_FOUND)
+        .body(ErrorResponse.fromString(message));
+  }
+  
 }
