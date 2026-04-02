@@ -8,40 +8,11 @@ export type CityData = {
   longitude: number;
 };
 
-function getUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Missing authentication token");
-  }
-
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) {
-      throw new Error("Invalid token");
-    }
-
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const decoded = JSON.parse(atob(base64));
-
-    if (!decoded.sub) {
-      throw new Error("Token subject is missing");
-    }
-
-    return decoded.sub;
-  } catch {
-    throw new Error("Failed to decode authentication token");
-  }
-}
-
-function getProfileUrl(): string {
-  const userId = getUserIdFromToken();
-  return `/api/v1/users/${userId}/profile`;
-}
+const PROFILE_URL = "/me/profile";
 
 export async function getMyProfile(): Promise<ProfileData | null> {
   try {
-    const res = await apiClient.get<ProfileData>(getProfileUrl());
+    const res = await apiClient.get<ProfileData>(PROFILE_URL);
     return res.data;
   } catch (error: any) {
     if (error.response?.status === 404) {
@@ -54,14 +25,14 @@ export async function getMyProfile(): Promise<ProfileData | null> {
 export async function createMyProfile(
   data: UpdateProfileRequest
 ): Promise<ProfileData> {
-  const res = await apiClient.post<ProfileData>(getProfileUrl(), data);
+  const res = await apiClient.post<ProfileData>(PROFILE_URL, data);
   return res.data;
 }
 
 export async function updateMyProfile(
   data: UpdateProfileRequest
 ): Promise<ProfileData> {
-  const res = await apiClient.put<ProfileData>(getProfileUrl(), data);
+  const res = await apiClient.put<ProfileData>(PROFILE_URL, data);
   return res.data;
 }
 
