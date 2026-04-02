@@ -11,3 +11,20 @@ body {
   min-height: 100vh;
 }
 
+.chat-page {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.chat-list {
+  width: 30%;
+  border-right: 1px solid #ccc;
+  overflow-y: auto;
+}
+
+.chat-window {
+  width: 70%;
+  display: flex;
+  flex-direction: column;
+}
