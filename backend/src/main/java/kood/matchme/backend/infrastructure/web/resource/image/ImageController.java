@@ -8,7 +8,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import lombok.RequiredArgsConstructor;
@@ -21,8 +20,7 @@ public class ImageController {
 
   @GetMapping("/{filename}")
   public ResponseEntity<Resource> get(
-      @PathVariable String filename,
-      Authentication auth) {
+      @PathVariable String filename) {
    
     var resource = new FileSystemResource(Path.of("images", filename));
 
