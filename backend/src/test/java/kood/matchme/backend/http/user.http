@@ -1,0 +1,35 @@
+@api = http://localhost:8080/api
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI3OTA3NWJhMy1iN2EzLTRhOWQtOTFiNy0xZTkwMGEyZDVkODciLCJpYXQiOjE3NzQ4OTA2MTEsImV4cCI6MTc3NDg5NDIxMX0.SvsjzQMlxiTaxjw1WR1O8UjVpHT24baWkz80qzJtZe8fjNI8reqqzWPUemXERSJ-cCOQFtLMdQ9NC3paGotSUQ
+
+GET {{api}}/me
+Authorization: Bearer {{jwt}}
+###
+
+POST {{api}}/me/profilePicture
+Authorization: Bearer {{jwt}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="text"
+
+title
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="cat-sus.png"
+Content-Type: image/png
+
+< ./cat-sus.png
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+###
+
+GET {{api}}/images/bbecb6eb-3bab-41ea-a37d-74d69aae4b27.png
+Authorization: Bearer {{jwt}}
+###
+
+GET {{api}}/me/profilePicture
+Authorization: Bearer {{jwt}}
+###
+
+DELETE {{api}}/me/profilePicture
+Authorization: Bearer {{jwt}}
+###

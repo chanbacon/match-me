@@ -1,0 +1,25 @@
+@api = http://localhost:8080/api
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI2Yzc5N2QzMS0yYjQ0LTRkOGMtYWU4ZC1mZjdjM2ExMTJiMWEiLCJpYXQiOjE3NzQzNTgyODksImV4cCI6MTc3NDM2MTg4OX0.znTUgw1jJclbR1vFINZK0Ut8Ckxx7FVKV5l8Anurnh1Fhl5in2uNB0NxWwqaRM3HoD-9cgeCE4HD2ln0OBvijA
+
+POST {{api}}/me/profile
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "aboutMe": "yes, I am"
+}
+###
+
+PATCH {{api}}/me/profile
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "aboutMe": "no, I amn't"
+}
+###
+
+GET {{api}}/profile
+Authorization: Bearer {{jwt}}
+###

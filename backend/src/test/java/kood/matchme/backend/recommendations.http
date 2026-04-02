@@ -1,7 +1,0 @@
-@api = http://localhost:8080/api/v1
-
-@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlNTMwNzJlZC03ZWQyLTQzZmEtOTczOC01MzA3ZWYyZGExODIiLCJpYXQiOjE3NzM0MTk0ODgsImV4cCI6MTc3MzQyMzA4OH0.E8D74-8tKz3jebUvHcZsIRaZdpnLjJi3ElqfFoHflgP6HcxE9bt_JrXFAOhc56iw9-Xrt-XwMk0ltXFO8dx9Hw
-
-GET {{api}}/recommendations
-Authorization: Bearer {{jwt}}
-###

@@ -1,0 +1,25 @@
+@api = http://localhost:8080/api
+
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "aaaa@bbb.ccc",
+  "password": "123123"
+}
+###
+
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "aaaa@bbb.ccc",
+  "password": "123123"
+}
+###
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI3NmIxOThkYy01M2U3LTQ2OTUtYjE4OS03NzU0ZWU1NTE5NWIiLCJpYXQiOjE3NzQyODc2NDIsImV4cCI6MTc3NDI5MTI0Mn0.4PgjQa1FPYvsgW2zjzfluPTjnYgWw0J7KeETdEt_vrTsT3PfG6-uAOjpXoW0UG2rZobkcWiOd0_wlStVV4Ct4Q
+
+GET {{api}}/me
+Authorization: Bearer {{jwt}}
+###

@@ -15,3 +15,16 @@ or as a single command
 ```sh
 ./gradlew classes -t & ./gradlew bootRun
 ```
+
+- /auth/register
+- /auth/login
+
+- GET /users/{id}
+- GET /users/{id}/profile
+- GET /users/{id}/bio
+- GET /users/{id}/preference
+
+
+- POST /connections
+- PATCH /connections
+- DELETE /connections

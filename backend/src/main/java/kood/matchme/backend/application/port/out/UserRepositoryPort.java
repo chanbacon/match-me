@@ -1,0 +1,29 @@
+package kood.matchme.backend.application.port.out;
+
+import java.util.List;
+import java.util.Optional;
+
+import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.valueobject.Id;
+
+public interface UserRepositoryPort {
+  /**
+   * Returns all users
+   */
+  List<User> findAll();
+
+  /**
+   * Returns ids of all users
+   */
+  List<Id<User>> findAllIds();
+
+  /**
+   * Finds user by their id
+   */
+  Optional<User> findById(Id<User> userId);
+
+  /**
+   * Saves user state
+   */
+  void save(User user);
+}

@@ -1,0 +1,22 @@
+@api = http://localhost:8080/api
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI2ZTQxM2NkOC04ZjkyLTQ4ZTUtYmQ4Ny0yZTFhZThiODFhYzMiLCJpYXQiOjE3NzQzMDA5NzYsImV4cCI6MTc3NDMwNDU3Nn0.zA-TRgnG_R9nUsgEqtsW8dyqkE13FM0EYauylYtZEUXVmsMOeK9pFC4p_2Oe0F3R97fnGnBKe-nHMGbQX7TDLg
+
+POST {{api}}/cities
+Authorization: Bearer {{jwt}}
+Content-Type: application/json
+
+{
+  "name": "Paris",
+  "latitude": 20,
+  "longitude": 34
+}
+###
+
+GET {{api}}/cities/byName?name=Tarru
+Authorization: Bearer {{jwt}}
+###
+
+GET {{api}}/cities/inRange?latitude=58.3&longitude=26.7&radius=20
+Authorization: Bearer {{jwt}}
+###

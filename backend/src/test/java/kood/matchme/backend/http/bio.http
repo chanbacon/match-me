@@ -1,0 +1,53 @@
+@api = http://localhost:8080/api
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI5MDI3YTc3Ny1mMTcyLTQ3M2EtYjdjNS03ZDA1MWI3OTk4YmYiLCJpYXQiOjE3NzUwNDM2ODgsImV4cCI6MTc3NTA0NzI4OH0.mz3qfzYgAACrAIt6kxW_HXEgaqc3jQ4f79XDrRqIPVB0CJAqP2r67Fnhv8vuEfL5t5k4sfzucNmUZoZtzo75Hg
+
+POST {{api}}/bio
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "role": "Driver",
+  "gender": "Male",
+  "musicGenres": ["Rock"],
+  "travelPatterns": ["Weekend", "Daily"],
+  "talkativeLevel": 5,
+  "latitude": "13",
+  "longitude": "123",
+  "frequentDestinations": ["Tallinn", "Tartu"]
+}
+###
+
+PUT {{api}}/me/bio
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "role": "Driver",
+  "gender": "Male",
+  "musicGenres": ["Rock"],
+  "travelPatterns": ["Weekend", "Daily"],
+  "talkativeLevel": 5,
+  "latitude": "13",
+  "longitude": "123",
+  "frequentDestinations": ["Tallinn"]
+}
+###
+
+PATCH {{api}}/me/bio
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "talkativeLevel": 1,
+  "frequentDestinations": ["Tallinn"]
+}
+###
+
+GET {{api}}/bio
+Authorization: Bearer {{jwt}}
+###
+
+GET {{api}}/users/0f6892a9-afe7-49c6-a7a5-102e08f6c6ce/bio
+Authorization: Bearer {{jwt}}
+###

@@ -1,0 +1,50 @@
+@api = http://localhost:8080/api
+
+@user1 = a19a53e3-c8bb-4654-9d72-26d41a42bca6
+@jwt1 = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhMTlhNTNlMy1jOGJiLTQ2NTQtOWQ3Mi0yNmQ0MWE0MmJjYTYiLCJpYXQiOjE3NzQzNTg5NjAsImV4cCI6MTc3NDM2MjU2MH0.a9GCnNtRnhyhvNAoiA3OTSSDZDzA6KiIsj9nogsXjm0qD1prYm-IPZ6RDswicbxw7Nqk6DiFyXpbKuIw6YcUSg
+
+@user2 = fbaf7467-ad40-4f6a-b52f-f8196e262f69
+@jwt2 = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmYmFmNzQ2Ny1hZDQwLTRmNmEtYjUyZi1mODE5NmUyNjJmNjkiLCJpYXQiOjE3NzQzNTg5NjAsImV4cCI6MTc3NDM2MjU2MH0.2ABv5q99Zt30TkNVhXWgqZpY6BoCxExGS1CDwAI0oeekyhqO_Isi8_2v5rak4LIeq2nKis8NHgy9N2xlTRVSlg
+
+GET {{api}}/me
+Authorization: Bearer {{jwt1}}
+###
+
+GET {{api}}/users/{{user2}}
+Authorization: Bearer {{jwt1}}
+###
+GET {{api}}/users/{{user2}}/profile
+Authorization: Bearer {{jwt1}}
+###
+
+GET {{api}}/users/{{user1}}
+Authorization: Bearer {{jwt2}}
+###
+GET {{api}}/users/{{user1}}/profile
+Authorization: Bearer {{jwt2}}
+###
+
+POST {{api}}/me/connections
+Content-Type: application/json
+Authorization: Bearer {{jwt1}}
+
+{
+  "receiverId": "{{user2}}"
+}
+###
+
+GET {{api}}/connections
+Authorization: Bearer {{jwt1}}
+###
+
+GET {{api}}/connections
+Authorization: Bearer {{jwt2}}
+###
+
+PATCH {{api}}/me/connections/c80c7a5e-dbbe-4e5d-824b-e123debb8823
+Content-Type: application/json
+Authorization: Bearer {{jwt2}}
+
+{
+  "status": "Accepted"
+}

@@ -1,0 +1,23 @@
+@api = http://localhost:8080/api
+
+@email_1 = foo@test.com
+@password_1 = foo_password
+
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email_1}}",
+  "password": "{{password_1}}"
+}
+###
+
+@token = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI0OTNiODMyOS05NjQ5LTRiNmEtYmQxOS1mODhmMmM5NDVhZDgiLCJpYXQiOjE3NzQyOTUwODEsImV4cCI6MTc3NDI5ODY4MX0.CfwdCB8kpkkqMeDlYPTxQm7IN0TLsAgCGLqLz6ZBE0E3ptoM0iglW6pPvIvnNMLalwl0TAAO-mVV5e_vh8uD8w
+
+GET {{api}}/me
+Authorization: Bearer {{token}}
+###
+
+GET {{api}}/me
+Authorization: Bearer {{token}}
+###

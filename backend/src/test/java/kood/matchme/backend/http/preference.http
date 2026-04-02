@@ -1,0 +1,45 @@
+@api = http://localhost:8080/api
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIwOWU1MjZiNC04ZDk3LTRmNjUtODYxMC03NGY4ZWQ2OWU4OTUiLCJpYXQiOjE3NzQyOTQxMDgsImV4cCI6MTc3NDI5NzcwOH0.2PHO-rFcEdYTN-9hGiSI7bZLtc4IzstcAu-QwPHrEtGihLZqnP-k8oTVsTY-BXvT_AFoscXXzZicKuamCinO2g
+
+POST {{api}}/preference
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "radius": 2,
+  "role": "Driver",
+  "musicGenres": ["Rock"],
+  "travelPatterns": ["Weekend", "Daily"],
+  "talkativeLevel": 2,
+  "genders": ["Male"]
+}
+###
+
+PUT {{api}}/preference
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "radius": 3,
+  "role": "Driver",
+  "musicGenres": ["Rock"],
+  "travelPatterns": ["Weekend", "Daily"],
+  "talkativeLevel": 2,
+  "genders": ["Male"]
+}
+###
+
+PATCH {{api}}/preference
+Content-Type: application/json
+Authorization: Bearer {{jwt}}
+
+{
+  "talkativeLevel": 2,
+  "genders": ["Other"]
+}
+###
+
+GET {{api}}/me
+Authorization: Bearer {{jwt}}
+###
