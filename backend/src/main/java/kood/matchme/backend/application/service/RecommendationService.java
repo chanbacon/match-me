@@ -34,7 +34,7 @@ public class RecommendationService implements RecommendationQueryUseCase {
 
   private final double MUSIC_GENRES_WEIGHT = 1;
   private final double TRAVEL_PATTERNS_WEIGHT = 3;
-  private final double CITIES_WEIGHT = 2;
+  private final double DESTINATIONS_WEIGHT = 2;
 
   record MatchResult(Id<User> userId, Double score) {
   }
@@ -102,15 +102,15 @@ public class RecommendationService implements RecommendationQueryUseCase {
     var commonTravelPatterns = new HashSet<>(userBio.travelPatterns());
     commonTravelPatterns.retainAll(new HashSet<>(otherBio.travelPatterns()));
 
-    // cities
-    var commonCities = new HashSet<>(userBio.frequentDestinationIds());
-    commonCities.retainAll(new HashSet<>(otherBio.frequentDestinationIds()));
+    // frequentDestinations
+    var commonDestinations = new HashSet<>(userBio.frequentDestinationIds());
+    commonDestinations.retainAll(new HashSet<>(otherBio.frequentDestinationIds()));
 
     // match
     var matchingScore = (TalkativeLevel.MAX_TALKATIVE_LEVEL - talkativeLevelDiff)
         + (commonMusicGenres.size()) * MUSIC_GENRES_WEIGHT
         + (commonTravelPatterns.size()) * TRAVEL_PATTERNS_WEIGHT
-        + (commonCities.size()) * CITIES_WEIGHT
+        + (commonDestinations.size()) * DESTINATIONS_WEIGHT
         + Math.max(0, (MAXIMUM_DISTANCE_KM - distance));
 
     if (matchingScore < MINIMUM_MATCHING_SCORE)
