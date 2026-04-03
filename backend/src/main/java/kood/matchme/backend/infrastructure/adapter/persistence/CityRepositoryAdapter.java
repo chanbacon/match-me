@@ -70,7 +70,7 @@ public class CityRepositoryAdapter implements CitySearchPort {
 
   @Override
   @Transactional(readOnly = true)
-  public List<City> findUserBioCities(Id<User> userId) {
+  public List<City> findUserBioFrequentDestinations(Id<User> userId) {
     return cityRepository.findByBios_User_Id(userId.id())
         .stream()
         .map(mapper::toDomain)
