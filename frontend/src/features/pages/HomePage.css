@@ -1,0 +1,156 @@
+.home {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 50%, #ffffff 100%);
+  color: #1f2937;
+}
+
+/* HERO */
+.home__hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 72px 24px 48px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 40px;
+  align-items: center;
+}
+
+.home__badge {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.home__title {
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.home__highlight {
+  color: #2563eb;
+}
+
+.home__description {
+  font-size: 18px;
+  line-height: 1.7;
+  color: #4b5563;
+  max-width: 620px;
+  margin-bottom: 28px;
+}
+
+/* BUTTONS */
+.home__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.btn {
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn--primary {
+  border: none;
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn--secondary {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #111827;
+}
+
+/* FEATURES */
+.home__features {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  color: #475569;
+  font-size: 15px;
+}
+
+/* CARD */
+.home__card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+.home__card-top {
+  background: #eff6ff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.home__card-label {
+  font-size: 14px;
+  color: #2563eb;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.home__steps {
+  display: grid;
+  gap: 14px;
+}
+
+.home__step {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.home__step p {
+  margin-top: 8px;
+  color: #6b7280;
+}
+
+/* HOW IT WORKS */
+.home__how {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px 72px;
+}
+
+.home__how h2 {
+  font-size: 30px;
+  margin-bottom: 20px;
+}
+
+.home__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.home__how-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+}
+
+.home__how-card p {
+  color: #6b7280;
+}
+
+.home__loading {
+  color: #6b7280;
+  font-weight: 500;
+}
