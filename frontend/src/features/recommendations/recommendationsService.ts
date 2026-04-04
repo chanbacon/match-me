@@ -6,29 +6,18 @@ export type RecommendationUser = {
   profilePictureUrl?: string | null;
 };
 
+type RecommendationResponse = {
+  id: string;
+};
+
 type UserGet = {
   id: string;
   name?: string | null;
   profilePictureUrl?: string | null;
 };
 
-function getUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
-
-  if (!token) throw new Error("Missing authentication token");
-
-  try {
-    const payload = token.split(".")[1];
-    const decoded = JSON.parse(atob(payload));
-    return decoded.sub;
-  } catch {
-    throw new Error("Invalid token");
-  }
-}
-
 function getRecommendationsUrl(): string {
-  const userId = getUserIdFromToken();
-  return `/api/users/${userId}/recommendations`;
+  return "/api/recommendations";
 }
 
 export async function getUserById(userId: string): Promise<RecommendationUser> {
@@ -42,12 +31,12 @@ export async function getUserById(userId: string): Promise<RecommendationUser> {
 }
 
 export async function getRecommendations(): Promise<RecommendationUser[]> {
-  const currentUserId = getUserIdFromToken();
-
-  const res = await apiClient.get<string[]>(getRecommendationsUrl());
+  const res = await apiClient.get<RecommendationResponse[]>(
+    getRecommendationsUrl()
+  );
 
   const uniqueIds = Array.from(
-    new Set(res.data.filter((id) => id && id !== currentUserId))
+    new Set(res.data.map((recommendation) => recommendation.id).filter(Boolean))
   );
 
   const users = await Promise.all(
@@ -64,9 +53,7 @@ export async function getRecommendations(): Promise<RecommendationUser[]> {
 }
 
 export async function sendConnectionRequest(receiverId: string) {
-  const userId = getUserIdFromToken();
-
-  const res = await apiClient.post(`/api/users/${userId}/connections`, {
+  const res = await apiClient.post("/api/connections", {
     receiverId,
   });
 

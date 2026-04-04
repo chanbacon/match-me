@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
 import ConnectionCard from "./components/ConnectionCard";
 import {
-  deleteConnection,
+  disconnectConnection,
   getConnectionCards,
-  getCurrentUserId,
   type ConnectionCardData,
 } from "./connectionsService";
+
+function getCurrentUserIdFromToken(): string {
+  const token = localStorage.getItem("token");
+
+  if (!token) return "";
+
+  try {
+    const payload = token.split(".")[1];
+    const decoded = JSON.parse(atob(payload));
+    return decoded.sub ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export default function ConnectionsPage() {
   const [connections, setConnections] = useState<ConnectionCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const currentUserId = getCurrentUserId();
+  const currentUserId = getCurrentUserIdFromToken();
 
   useEffect(() => {
     loadConnections();
@@ -22,7 +35,7 @@ export default function ConnectionsPage() {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await getConnectionCards();
+      const data = await getConnectionCards(currentUserId);
       setConnections(data);
     } catch (err) {
       console.error(err);
@@ -32,8 +45,8 @@ export default function ConnectionsPage() {
     }
   }
 
-  async function handleDelete(connectionId: string) {
-    await deleteConnection(connectionId);
+  async function handleDisconnect(connectionId: string) {
+    await disconnectConnection(connectionId);
     await loadConnections();
   }
 
@@ -59,7 +72,7 @@ export default function ConnectionsPage() {
             key={connection.id}
             connection={connection}
             currentUserId={currentUserId}
-            onDelete={handleDelete}
+            onDisconnect={handleDisconnect}
           />
         ))}
       </div>

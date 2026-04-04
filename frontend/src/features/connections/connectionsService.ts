@@ -1,6 +1,10 @@
 import apiClient from "../../shared/api/apiClient";
 
-export type ConnectionStatus = "Pending" | "Accepted" | "Rejected";
+export type ConnectionStatus =
+  | "Pending"
+  | "Accepted"
+  | "Rejected"
+  | "Disconnected";
 
 export type ConnectionData = {
   id: string;
@@ -9,7 +13,7 @@ export type ConnectionData = {
   status: ConnectionStatus;
   initiatedAt?: string;
   acceptedAt?: string | null;
-  removedAt?: string | null;
+  rejectedAt?: string | null;
 };
 
 type UserGet = {
@@ -26,37 +30,8 @@ export type ConnectionCardData = ConnectionData & {
   };
 };
 
-function getUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Missing authentication token");
-  }
-
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) {
-      throw new Error("Invalid token");
-    }
-
-    const decoded = JSON.parse(atob(payload));
-    if (!decoded.sub) {
-      throw new Error("Token subject is missing");
-    }
-
-    return decoded.sub;
-  } catch {
-    throw new Error("Invalid token");
-  }
-}
-
 function getConnectionsUrl(): string {
-  const userId = getUserIdFromToken();
-  return `/api/users/${userId}/connections`;
-}
-
-export function getCurrentUserId(): string {
-  return getUserIdFromToken();
+  return "/api/connections";
 }
 
 export async function getUserById(userId: string) {
@@ -74,8 +49,9 @@ export async function getConnections(): Promise<ConnectionData[]> {
   return res.data;
 }
 
-export async function getConnectionCards(): Promise<ConnectionCardData[]> {
-  const currentUserId = getCurrentUserId();
+export async function getConnectionCards(
+  currentUserId: string
+): Promise<ConnectionCardData[]> {
   const connections = await getConnections();
 
   const cards = await Promise.all(
@@ -97,22 +73,20 @@ export async function getConnectionCards(): Promise<ConnectionCardData[]> {
   return cards;
 }
 
-export async function acceptConnection(connectionId: string) {
-  const res = await apiClient.patch<ConnectionData>(
-    `${getConnectionsUrl()}/${connectionId}`,
-    { status: "Accepted" }
-  );
-  return res.data;
+export async function acceptConnection(connectionId: string): Promise<void> {
+  await apiClient.patch(`${getConnectionsUrl()}/${connectionId}`, {
+    status: "Accepted",
+  });
 }
 
-export async function rejectConnection(connectionId: string) {
-  const res = await apiClient.patch<ConnectionData>(
-    `${getConnectionsUrl()}/${connectionId}`,
-    { status: "Rejected" }
-  );
-  return res.data;
+export async function rejectConnection(connectionId: string): Promise<void> {
+  await apiClient.patch(`${getConnectionsUrl()}/${connectionId}`, {
+    status: "Rejected",
+  });
 }
 
-export async function deleteConnection(connectionId: string) {
-  await apiClient.delete(`${getConnectionsUrl()}/${connectionId}`);
+export async function disconnectConnection(connectionId: string): Promise<void> {
+  await apiClient.patch(`${getConnectionsUrl()}/${connectionId}`, {
+    status: "Disconnected",
+  });
 }

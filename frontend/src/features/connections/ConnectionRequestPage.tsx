@@ -3,17 +3,30 @@ import ConnectionCard from "./components/ConnectionCard";
 import {
   acceptConnection,
   getConnectionCards,
-  getCurrentUserId,
   rejectConnection,
   type ConnectionCardData,
 } from "./connectionsService";
+
+function getCurrentUserIdFromToken(): string {
+  const token = localStorage.getItem("token");
+
+  if (!token) return "";
+
+  try {
+    const payload = token.split(".")[1];
+    const decoded = JSON.parse(atob(payload));
+    return decoded.sub ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export default function ConnectionRequestPage() {
   const [requests, setRequests] = useState<ConnectionCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const currentUserId = getCurrentUserId();
+  const currentUserId = getCurrentUserIdFromToken();
 
   useEffect(() => {
     loadRequests();
@@ -24,7 +37,7 @@ export default function ConnectionRequestPage() {
       setIsLoading(true);
       setError(null);
 
-      const data = await getConnectionCards();
+      const data = await getConnectionCards(currentUserId);
       const incomingPending = data.filter(
         (connection) =>
           connection.status === "Pending" &&

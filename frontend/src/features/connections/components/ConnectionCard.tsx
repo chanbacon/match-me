@@ -6,7 +6,7 @@ type Props = {
   currentUserId: string;
   onAccept?: (connectionId: string) => Promise<void>;
   onReject?: (connectionId: string) => Promise<void>;
-  onDelete?: (connectionId: string) => Promise<void>;
+  onDisconnect?: (connectionId: string) => Promise<void>;
 };
 
 const DEFAULT_IMAGE = "/images/default.jpg";
@@ -16,7 +16,7 @@ export default function ConnectionCard({
   currentUserId,
   onAccept,
   onReject,
-  onDelete,
+  onDisconnect,
 }: Props) {
   const [imageSrc, setImageSrc] = useState(
     connection.otherUser.profilePictureUrl || DEFAULT_IMAGE
@@ -44,16 +44,16 @@ export default function ConnectionCard({
     }
   }
 
-  async function handleDelete() {
-    if (!onDelete) return;
+  async function handleDisconnect() {
+    if (!onDisconnect) return;
 
     try {
       setIsSubmitting(true);
       setError(null);
-      await onDelete(connection.id);
+      await onDisconnect(connection.id);
     } catch (err) {
       console.error(err);
-      setError("Could not remove connection.");
+      setError("Could not disconnect.");
     } finally {
       setIsSubmitting(false);
     }
@@ -109,13 +109,13 @@ export default function ConnectionCard({
           </>
         )}
 
-        {!showActions && onDelete && (
+        {!showActions && onDisconnect && (
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={handleDisconnect}
             disabled={isSubmitting}
           >
-            Remove
+            Disconnect
           </button>
         )}
       </div>
