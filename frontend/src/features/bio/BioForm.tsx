@@ -50,7 +50,7 @@ export default function BioForm({ bio, cities, onSave }: Props) {
     talkativeLevel: 0,
     latitude: 0,
     longitude: 0,
-    cities: [],
+    frequentDestinations: [],
   });
 
   const [selectedCityId, setSelectedCityId] = useState("");
@@ -68,7 +68,7 @@ export default function BioForm({ bio, cities, onSave }: Props) {
       talkativeLevel: bio.talkativeLevel,
       latitude: bio.latitude,
       longitude: bio.longitude,
-      cities: bio.cities,
+      frequentDestinations: bio.frequentDestinations,
     });
   }, [bio]);
 
@@ -140,17 +140,19 @@ export default function BioForm({ bio, cities, onSave }: Props) {
     );
   }
 
-  function handleCitiesChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const values = Array.from(
-      e.target.selectedOptions,
-      (option) => option.value
-    );
+function handleFrequentDestinationsChange(
+  e: React.ChangeEvent<HTMLSelectElement>
+) {
+  const values = Array.from(
+    e.target.selectedOptions,
+    (option) => option.value
+  );
 
-    setForm((prev) => ({
-      ...prev,
-      cities: values,
-    }));
-  }
+  setForm((prev) => ({
+    ...prev,
+    frequentDestinations: values,
+  }));
+}
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -221,46 +223,50 @@ export default function BioForm({ bio, cities, onSave }: Props) {
       </select>
 
       <label>Talkative Level</label>
-      <input
-        type="number"
-        name="talkativeLevel"
-        value={form.talkativeLevel}
-        min={0}
-        max={7}
-        onChange={handleChange}
-      />
+<input
+  type="number"
+  name="talkativeLevel"
+  value={form.talkativeLevel}
+  min={0}
+  max={7}
+  onChange={handleChange}
+/>
 
-      <label>Current City</label>
-      <select value={selectedCityId} onChange={handleCityChange}>
-        <option value="">Select city</option>
-        {cities.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+<label>Current City</label>
+<select value={selectedCityId} onChange={handleCityChange}>
+  <option value="">Select city</option>
+  {cities.map((c) => (
+    <option key={c.id} value={c.id}>
+      {c.name}
+    </option>
+  ))}
+</select>
 
-      <button type="button" onClick={handleUseCurrentLocation}>
-        Use current location
-      </button>
+<button type="button" onClick={handleUseCurrentLocation}>
+  Use current location
+</button>
 
-      <p>Latitude: {form.latitude}</p>
-      <p>Longitude: {form.longitude}</p>
+<p>Latitude: {form.latitude}</p>
+<p>Longitude: {form.longitude}</p>
 
-      <label>Frequent travel destinations</label>
-      <select multiple value={form.cities} onChange={handleCitiesChange}>
-        {cities.map((c) => (
-          <option key={c.id} value={c.name}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+<label>Frequent travel destinations</label>
+<select
+  multiple
+  value={form.frequentDestinations}
+  onChange={handleFrequentDestinationsChange}
+>
+  {cities.map((c) => (
+    <option key={c.id} value={c.name}>
+      {c.name}
+    </option>
+  ))}
+</select>
 
-      <button disabled={isSaving}>
-        {isSaving ? "Saving..." : "Save Bio"}
-      </button>
+<button disabled={isSaving}>
+  {isSaving ? "Saving..." : "Save Bio"}
+</button>
 
-      {message && <p>{message}</p>}
-    </form>
+{message && <p>{message}</p>}
+</form>
   );
 }
