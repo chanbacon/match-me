@@ -140,19 +140,19 @@ export default function BioForm({ bio, cities, onSave }: Props) {
     );
   }
 
-function handleFrequentDestinationsChange(
-  e: React.ChangeEvent<HTMLSelectElement>
-) {
-  const values = Array.from(
-    e.target.selectedOptions,
-    (option) => option.value
-  );
+  function handleFrequentDestinationsChange(
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) {
+    const values = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value
+    );
 
-  setForm((prev) => ({
-    ...prev,
-    frequentDestinations: values,
-  }));
-}
+    setForm((prev) => ({
+      ...prev,
+      frequentDestinations: values,
+    }));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -223,50 +223,59 @@ function handleFrequentDestinationsChange(
       </select>
 
       <label>Talkative Level</label>
-<input
-  type="number"
-  name="talkativeLevel"
-  value={form.talkativeLevel}
-  min={0}
-  max={7}
-  onChange={handleChange}
-/>
+      <input
+        type="number"
+        name="talkativeLevel"
+        value={form.talkativeLevel}
+        min={0}
+        max={7}
+        onChange={handleChange}
+      />
 
-<label>Current City</label>
-<select value={selectedCityId} onChange={handleCityChange}>
-  <option value="">Select city</option>
-  {cities.map((c) => (
-    <option key={c.id} value={c.id}>
-      {c.name}
-    </option>
-  ))}
-</select>
+      <div>
+        <h3>Current Location</h3>
 
-<button type="button" onClick={handleUseCurrentLocation}>
-  Use current location
-</button>
+        <label>Current City</label>
+        <select value={selectedCityId} onChange={handleCityChange}>
+          <option value="">Select city</option>
+          {cities.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
 
-<p>Latitude: {form.latitude}</p>
-<p>Longitude: {form.longitude}</p>
+        <button type="button" onClick={handleUseCurrentLocation}>
+          Use current location
+        </button>
 
-<label>Frequent travel destinations</label>
-<select
-  multiple
-  value={form.frequentDestinations}
-  onChange={handleFrequentDestinationsChange}
->
-  {cities.map((c) => (
-    <option key={c.id} value={c.name}>
-      {c.name}
-    </option>
-  ))}
-</select>
+        <p>Latitude: {form.latitude}</p>
+        <p>Longitude: {form.longitude}</p>
+      </div>
 
-<button disabled={isSaving}>
-  {isSaving ? "Saving..." : "Save Bio"}
-</button>
+      <hr />
 
-{message && <p>{message}</p>}
-</form>
+      <div>
+        <h3>Frequent Travel Destinations</h3>
+
+        <select
+          multiple
+          value={form.frequentDestinations}
+          onChange={handleFrequentDestinationsChange}
+        >
+          {cities.map((c) => (
+            <option key={c.id} value={c.name}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <button disabled={isSaving}>
+        {isSaving ? "Saving..." : "Save Bio"}
+      </button>
+
+      {message && <p>{message}</p>}
+    </form>
   );
 }
