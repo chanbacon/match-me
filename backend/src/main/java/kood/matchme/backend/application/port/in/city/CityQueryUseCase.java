@@ -39,5 +39,5 @@ public interface CityQueryUseCase {
   /**
    * Returns list of cities that authenticated user specified in their bio
    */
-  List<City> ofCurrentUserBioCities();
+  List<City> ofCurrentUserBioFrequentDestinations();
 }
