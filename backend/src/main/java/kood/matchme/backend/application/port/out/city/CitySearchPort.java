@@ -41,7 +41,8 @@ public interface CitySearchPort {
   List<City> findInRange(Location center, SearchRadius radius);
 
   /**
-   * Returns list of cities that user with given id specified in their bio
+   * Returns list of frequent destinations that user with given id specified in
+   * their bio
    */
-  List<City> findUserBioCities(Id<User> userId);
+  List<City> findUserBioFrequentDestinations(Id<User> userId);
 }

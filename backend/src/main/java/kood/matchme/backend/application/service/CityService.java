@@ -41,9 +41,9 @@ public class CityService implements CityQueryUseCase {
   }
 
   @Override
-  public List<City> ofCurrentUserBioCities() {
+  public List<City> ofCurrentUserBioFrequentDestinations() {
     var userId = authPort.getContext().id();
-    return citySearchService.findUserBioCities(userId);
+    return citySearchService.findUserBioFrequentDestinations(userId);
   }
 
 }

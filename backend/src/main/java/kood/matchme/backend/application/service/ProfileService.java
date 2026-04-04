@@ -11,7 +11,6 @@ import kood.matchme.backend.domain.model.Profile;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.enums.ConnectionStatus;
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.exception.AccessDenied;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
 
@@ -47,7 +46,7 @@ public class ProfileService implements ProfileUseCase {
     var isRecommended = recommendationService.get().contains(otherId);
 
     if (!(isRecommended || isFriendshipPending || areFriends))
-      throw new AccessDenied();
+      throw new NotFound("User");
 
     return repository.findByUserId(otherId)
         .orElseThrow(() -> new NotFound("Profile"));
