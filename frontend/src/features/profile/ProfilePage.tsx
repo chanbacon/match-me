@@ -32,6 +32,11 @@ import type {
   CreatePreferenceRequest,
 } from "../../shared/types/preference";
 
+import Button from "../../shared/ui/Button";
+import Card from "../../shared/ui/Card";
+import Loader from "../../shared/ui/Loader";
+import "./ProfilePage.css";
+
 export default function ProfilePage() {
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -42,12 +47,13 @@ export default function ProfilePage() {
   useEffect(() => {
     async function load() {
       try {
-        const [bioData, profileData, preferenceData, citiesData] = await Promise.all([
-          getUserBio(),
-          getMyProfile(),
-          getUserPreference(),
-          getCities(),
-        ]);
+        const [bioData, profileData, preferenceData, citiesData] =
+          await Promise.all([
+            getUserBio(),
+            getMyProfile(),
+            getUserPreference(),
+            getCities(),
+          ]);
 
         setBio(bioData);
         setProfile(profileData);
@@ -113,28 +119,69 @@ export default function ProfilePage() {
     }
   }
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) {
+    return (
+      <main className="profile-page">
+        <section className="profile-page__loading">
+          <Loader />
+          <p>Loading your profile...</p>
+        </section>
+      </main>
+    );
+  }
 
   return (
-    <div>
-      <h1>My Profile</h1>
-
-      <AvatarUpload onUpload={handleAvatarUpload} />
-
-      {profile ? (
-        <ProfileForm profile={profile} onSave={handleProfileSave} />
-      ) : (
-        <div>
-          <h2>Create Profile</h2>
-          <button type="button" onClick={() => handleProfileSave({ aboutMe: "" })}>
-            Initialize empty profile
-          </button>
+    <main className="profile-page">
+      <section className="profile-page__hero">
+        <div className="profile-page__hero-text">
+          <p className="profile-page__badge">Your personal space</p>
+          <h1 className="profile-page__title">My profile</h1>
+          <p className="profile-page__description">
+            Manage your profile, bio and preferences so MatchMe can recommend
+            the right people for your ride.
+          </p>
         </div>
-      )}
+      </section>
 
-      <BioForm bio={bio} cities={cities} onSave={handleBioSave} />
+      <section className="profile-page__content">
+        <AvatarUpload onUpload={handleAvatarUpload} />
 
-      <PreferenceForm preference={preference} onSave={handlePreferenceSave} />
-    </div>
+        <Card>
+          {profile ? (
+            <ProfileForm profile={profile} onSave={handleProfileSave} />
+          ) : (
+            <div className="profile-page__empty">
+              <p className="profile-page__empty-label">Profile setup</p>
+              <h2 className="profile-page__empty-title">Create your profile</h2>
+              <p className="profile-page__empty-description">
+                Start by creating an empty profile and then fill in your
+                details.
+              </p>
+              <Button
+                type="button"
+                onClick={() => handleProfileSave({ aboutMe: "" })}
+              >
+                Initialize empty profile
+              </Button>
+            </div>
+          )}
+        </Card>
+
+        <div className="profile-page__section">
+          <Card>
+            <BioForm bio={bio} cities={cities} onSave={handleBioSave} />
+          </Card>
+        </div>
+
+        <div className="profile-page__section">
+          <Card>
+            <PreferenceForm
+              preference={preference}
+              onSave={handlePreferenceSave}
+            />
+          </Card>
+        </div>
+      </section>
+    </main>
   );
 }

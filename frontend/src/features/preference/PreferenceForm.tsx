@@ -1,9 +1,12 @@
+import "./PreferenceForm.css";
 import { useEffect, useState } from "react";
 import type { Gender, Role } from "../../shared/types/bio";
 import type {
   PreferenceData,
   CreatePreferenceRequest,
 } from "../../shared/types/preference";
+import Button from "../../shared/ui/Button";
+import "./PreferenceForm.css";
 
 type Props = {
   preference: PreferenceData | null;
@@ -78,53 +81,123 @@ export default function PreferenceForm({ preference, onSave }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Preference</h2>
+    <form className="preference-form" onSubmit={handleSubmit}>
+      <div className="preference-form__header">
+        <p className="preference-form__eyebrow">Matching settings</p>
+        <h2 className="preference-form__title">Preference</h2>
+        <p className="preference-form__description">
+          Choose who you would like to match with and how far you are willing
+          to travel.
+        </p>
+      </div>
 
-      <div>
-        <h3>Preferred genders</h3>
-        {genders.map((g) => (
-          <label key={g} style={{ display: "block" }}>
+      <div className="preference-form__grid">
+        <section className="preference-form__section">
+          <div className="preference-form__section-header">
+            <h3 className="preference-form__section-title">Preferred genders</h3>
+            <p className="preference-form__section-description">
+              Select one or more gender preferences.
+            </p>
+          </div>
+
+          <div className="preference-form__options">
+            {genders.map((g) => {
+              const checked = form.genders.includes(g);
+
+              return (
+                <label
+                  key={g}
+                  className={`preference-form__option ${
+                    checked ? "preference-form__option--active" : ""
+                  }`}
+                >
+                  <input
+                    className="preference-form__checkbox"
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleArrayValue("genders", g)}
+                  />
+                  <span className="preference-form__option-text">{g}</span>
+                </label>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="preference-form__section">
+          <div className="preference-form__section-header">
+            <h3 className="preference-form__section-title">Preferred roles</h3>
+            <p className="preference-form__section-description">
+              Choose which ride roles fit your preference.
+            </p>
+          </div>
+
+          <div className="preference-form__options">
+            {roles.map((r) => {
+              const checked = form.roles.includes(r);
+
+              return (
+                <label
+                  key={r}
+                  className={`preference-form__option ${
+                    checked ? "preference-form__option--active" : ""
+                  }`}
+                >
+                  <input
+                    className="preference-form__checkbox"
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleArrayValue("roles", r)}
+                  />
+                  <span className="preference-form__option-text">{r}</span>
+                </label>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="preference-form__section preference-form__section--full">
+          <div className="preference-form__section-header">
+            <h3 className="preference-form__section-title">Maximum radius</h3>
+            <p className="preference-form__section-description">
+              Set the maximum distance for your match recommendations.
+            </p>
+          </div>
+
+          <div className="preference-form__radius-wrap">
+            <label className="preference-form__label" htmlFor="radius">
+              Radius in kilometers
+            </label>
             <input
-              type="checkbox"
-              checked={form.genders.includes(g)}
-              onChange={() => toggleArrayValue("genders", g)}
+              id="radius"
+              className="preference-form__input"
+              name="radius"
+              type="number"
+              min={1}
+              value={form.radius}
+              onChange={handleNumberChange}
             />
-            {g}
-          </label>
-        ))}
+          </div>
+        </section>
       </div>
 
-      <div>
-        <h3>Preferred roles</h3>
-        {roles.map((r) => (
-          <label key={r} style={{ display: "block" }}>
-            <input
-              type="checkbox"
-              checked={form.roles.includes(r)}
-              onChange={() => toggleArrayValue("roles", r)}
-            />
-            {r}
-          </label>
-        ))}
+      <div className="preference-form__actions">
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save preference"}
+        </Button>
       </div>
 
-      <div>
-        <label>Maximum radius</label>
-        <input
-          name="radius"
-          type="number"
-          min={1}
-          value={form.radius}
-          onChange={handleNumberChange}
-        />
-      </div>
-
-      <button type="submit" disabled={isSaving}>
-        {isSaving ? "Saving..." : "Save Preference"}
-      </button>
-
-      {message && <p>{message}</p>}
+      {message && (
+        <p
+          className={`preference-form__message ${
+            message.toLowerCase().includes("failed")
+              ? "preference-form__message--error"
+              : "preference-form__message--success"
+          }`}
+        >
+          {message}
+        </p>
+      )}
     </form>
   );
 }

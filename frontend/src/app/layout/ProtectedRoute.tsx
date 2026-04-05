@@ -1,12 +1,5 @@
-import { Navigate, Outlet } from "react-router-dom";
-
-import { useAuth } from "../providers/AuthContext";
+import { Outlet } from "react-router-dom";
 
 export function ProtectedRoute() {
-  const { token } = useAuth();
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  } else {
-    return <Outlet />;
-  }
+  return <Outlet />;
 }

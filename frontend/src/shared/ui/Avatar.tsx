@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./Avatar.css";
 
 type Props = {
@@ -6,17 +7,21 @@ type Props = {
   size?: number;
 };
 
-const DEFAULT_IMAGE = "/images/default.jpg";
+const DEFAULT_IMAGE = "/images/default.png";
 
 export default function Avatar({ src, alt, size = 48 }: Props) {
+  const [imageSrc, setImageSrc] = useState(src || DEFAULT_IMAGE);
+
   return (
     <img
       className="avatar"
-      src={src || DEFAULT_IMAGE}
+      src={imageSrc}
       alt={alt}
       style={{ width: size, height: size }}
-      onError={(e) => {
-        e.currentTarget.src = DEFAULT_IMAGE;
+      onError={() => {
+        if (imageSrc !== DEFAULT_IMAGE) {
+          setImageSrc(DEFAULT_IMAGE);
+        }
       }}
     />
   );

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ProfileData, UpdateProfileRequest } from "../../../shared/types/user";
+import Button from "../../../shared/ui/Button";
+import "./ProfileForm.css";
 
 type Props = {
   profile: ProfileData;
@@ -32,21 +34,48 @@ export default function ProfileForm({ profile, onSave }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Profile Info</h2>
+    <form className="profile-form" onSubmit={handleSubmit}>
+      <div className="profile-form__header">
+        <p className="profile-form__eyebrow">Profile details</p>
+        <h2 className="profile-form__title">Profile info</h2>
+        <p className="profile-form__description">
+          Introduce yourself so other users can understand your travel style better.
+        </p>
+      </div>
 
-      <textarea
-        name="aboutMe"
-        placeholder="About me"
-        value={aboutMe}
-        onChange={(e) => setAboutMe(e.target.value)}
-      />
+      <div className="profile-form__field">
+        <label className="profile-form__label" htmlFor="aboutMe">
+          About me
+        </label>
 
-      <button type="submit" disabled={isSaving}>
-        {isSaving ? "Saving..." : "Save Profile"}
-      </button>
+        <textarea
+          id="aboutMe"
+          name="aboutMe"
+          className="profile-form__textarea"
+          placeholder="Tell something about yourself, your travel habits and preferences..."
+          value={aboutMe}
+          onChange={(e) => setAboutMe(e.target.value)}
+          rows={6}
+        />
+      </div>
 
-      {message && <p>{message}</p>}
+      <div className="profile-form__actions">
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save profile"}
+        </Button>
+      </div>
+
+      {message && (
+        <p
+          className={`profile-form__message ${
+            message.toLowerCase().includes("failed")
+              ? "profile-form__message--error"
+              : "profile-form__message--success"
+          }`}
+        >
+          {message}
+        </p>
+      )}
     </form>
   );
 }

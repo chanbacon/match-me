@@ -1,20 +1,22 @@
+import "./RecommendationCard.css";
 import { useState } from "react";
 import type { RecommendationUser } from "../recommendationsService";
+
+import Card from "../../../shared/ui/Card";
+import Button from "../../../shared/ui/Button";
+import Avatar from "../../../shared/ui/Avatar";
+
+import "./RecommendationCard.css";
 
 type Props = {
   recommendation: RecommendationUser;
   onConnect: (receiverId: string) => Promise<void>;
 };
 
-const DEFAULT_IMAGE = "/images/default.jpg";
-
 export default function RecommendationsCard({
   recommendation,
   onConnect,
 }: Props) {
-  const [imageSrc, setImageSrc] = useState(
-    recommendation.profilePictureUrl || DEFAULT_IMAGE
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,42 +36,43 @@ export default function RecommendationsCard({
   }
 
   return (
-    <article
-      style={{
-        border: "1px solid #ddd",
-        borderRadius: 12,
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
-      <img
-        src={imageSrc}
-        alt={recommendation.name}
-        onError={() => setImageSrc(DEFAULT_IMAGE)}
-        style={{
-          width: "100%",
-          maxWidth: 240,
-          aspectRatio: "1 / 1",
-          objectFit: "cover",
-          borderRadius: 12,
-        }}
-      />
+    <Card>
+      <article className="recommendation-card">
+        <div className="recommendation-card__top">
+          <Avatar
+            src={recommendation.profilePictureUrl}
+            alt={recommendation.name}
+            size={72}
+          />
 
-      <div>
-        <h3 style={{ margin: 0 }}>{recommendation.name}</h3>
-      </div>
+          <div className="recommendation-card__info">
+            <h3 className="recommendation-card__name">{recommendation.name}</h3>
+            <p className="recommendation-card__subtitle">
+              Suggested match for your ride-sharing preferences
+            </p>
+          </div>
+        </div>
 
-      <button
-        type="button"
-        onClick={handleConnect}
-        disabled={isSubmitting || isSent}
-      >
-        {isSent ? "Request sent" : isSubmitting ? "Sending..." : "Connect"}
-      </button>
+        <div className="recommendation-card__actions">
+          <Button
+            type="button"
+            onClick={handleConnect}
+            disabled={isSubmitting || isSent}
+          >
+            {isSent
+              ? "Request sent"
+              : isSubmitting
+              ? "Sending..."
+              : "Connect"}
+          </Button>
+        </div>
 
-      {error && <p role="alert">{error}</p>}
-    </article>
+        {error && (
+          <p className="recommendation-card__error" role="alert">
+            {error}
+          </p>
+        )}
+      </article>
+    </Card>
   );
 }

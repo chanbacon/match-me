@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import Button from "../../../shared/ui/Button";
+import Avatar from "../../../shared/ui/Avatar";
+import "./AvatarUpload.css";
 
 type AvatarUploadProps = {
   avatarUrl?: string | null;
@@ -47,45 +50,52 @@ export default function AvatarUpload({
   }
 
   return (
-    <div>
-      <h3>Profile Picture</h3>
-
-      {previewUrl ? (
-        <img
-          src={previewUrl}
-          alt="avatar"
-          width={120}
-          height={120}
-          style={{ objectFit: "cover", borderRadius: "50%" }}
-        />
-      ) : (
-        <div
-          style={{
-            width: 120,
-            height: 120,
-            borderRadius: "50%",
-            display: "grid",
-            placeItems: "center",
-            fontSize: "48px",
-            background: "#eee",
-          }}
-        >
-          👤
-        </div>
-      )}
-
-      <div>
-        <input type="file" accept="image/*" onChange={handleFileChange} />
+    <section className="avatar-upload">
+      <div className="avatar-upload__header">
+        <p className="avatar-upload__eyebrow">Profile image</p>
+        <h3 className="avatar-upload__title">Profile picture</h3>
+        <p className="avatar-upload__description">
+          Upload a clear photo so your profile feels more personal and trustworthy.
+        </p>
       </div>
 
-      {selectedFile && (
-        <div>
-          <p>{selectedFile.name}</p>
-          <button type="button" onClick={handleUpload} disabled={isUploading}>
-            {isUploading ? "Uploading..." : "Upload avatar"}
-          </button>
+      <div className="avatar-upload__content">
+        <div className="avatar-upload__preview">
+          {previewUrl ? (
+            <Avatar src={previewUrl} alt="Profile avatar preview" size={120} />
+          ) : (
+            <div className="avatar-upload__placeholder">👤</div>
+          )}
         </div>
-      )}
-    </div>
+
+        <div className="avatar-upload__controls">
+          <label className="avatar-upload__file-label" htmlFor="avatarFile">
+            Choose image
+          </label>
+
+          <input
+            id="avatarFile"
+            className="avatar-upload__input"
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+          />
+
+          {selectedFile && (
+            <div className="avatar-upload__file-info">
+              <p className="avatar-upload__file-name">{selectedFile.name}</p>
+
+              <Button
+                type="button"
+                onClick={handleUpload}
+                disabled={isUploading}
+              >
+                {isUploading ? "Uploading..." : "Upload avatar"}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
