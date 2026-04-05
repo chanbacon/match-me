@@ -1,3 +1,3 @@
-export function Loader() {
-    return null;
+export default function Loader() {
+  return <div className="loader" />;
 }
