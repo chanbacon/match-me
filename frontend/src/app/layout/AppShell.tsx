@@ -1,10 +1,20 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthContext";
-import Button from "../../shared/ui/Button";
-import "./AppShell.css";
+
+const linkStyle = {
+  textDecoration: "none",
+  padding: "8px 12px",
+  borderRadius: "8px",
+  color: "#222",
+};
+
+const activeLinkStyle = {
+  backgroundColor: "#e9ecef",
+  fontWeight: 600,
+};
 
 export default function AppShell() {
-  const { logout, token } = useAuth();
+  const { logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -13,76 +23,114 @@ export default function AppShell() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="app-shell__header">
-        <div className="app-shell__header-inner">
-          <div className="app-shell__brand">
-            <div className="app-shell__logo">M</div>
-            <div>
-              <h1 className="app-shell__title">MatchMe</h1>
-              <p className="app-shell__subtitle">Ride-sharing made easier</p>
-            </div>
-          </div>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        gridTemplateRows: "auto 1fr",
+        background: "#f8f9fa",
+      }}
+    >
+      <header
+        style={{
+          borderBottom: "1px solid #dee2e6",
+          background: "#fff",
+          padding: "16px 24px",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1100,
+            margin: "0 auto",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 16,
+            flexWrap: "wrap",
+          }}
+        >
+          <h1 style={{ margin: 0, fontSize: "1.25rem" }}>MatchMe</h1>
 
-          {token && (
-            <div className="app-shell__nav-wrap">
-              <nav className="app-shell__nav">
-                <NavLink
-                  to="/recommendations"
-                  className={({ isActive }) =>
-                    `app-shell__link ${isActive ? "app-shell__link--active" : ""}`
-                  }
-                >
-                  Recommendations
-                </NavLink>
+          {isAuthenticated && (
+            <nav
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                flexWrap: "wrap",
+              }}
+            >
+              <NavLink
+                to="/recommendations"
+                style={({ isActive }) => ({
+                  ...linkStyle,
+                  ...(isActive ? activeLinkStyle : {}),
+                })}
+              >
+                Recommendations
+              </NavLink>
 
-                <NavLink
-                  to="/connections"
-                  className={({ isActive }) =>
-                    `app-shell__link ${isActive ? "app-shell__link--active" : ""}`
-                  }
-                >
-                  Connections
-                </NavLink>
+              <NavLink
+                to="/connections"
+                style={({ isActive }) => ({
+                  ...linkStyle,
+                  ...(isActive ? activeLinkStyle : {}),
+                })}
+              >
+                Connections
+              </NavLink>
 
-                <NavLink
-                  to="/connection-requests"
-                  className={({ isActive }) =>
-                    `app-shell__link ${isActive ? "app-shell__link--active" : ""}`
-                  }
-                >
-                  Requests
-                </NavLink>
+              <NavLink
+                to="/connection-requests"
+                style={({ isActive }) => ({
+                  ...linkStyle,
+                  ...(isActive ? activeLinkStyle : {}),
+                })}
+              >
+                Requests
+              </NavLink>
 
-                <NavLink
-                  to="/profile"
-                  className={({ isActive }) =>
-                    `app-shell__link ${isActive ? "app-shell__link--active" : ""}`
-                  }
-                >
-                  Profile
-                </NavLink>
+              <NavLink
+                to="/profile"
+                style={({ isActive }) => ({
+                  ...linkStyle,
+                  ...(isActive ? activeLinkStyle : {}),
+                })}
+              >
+                Profile
+              </NavLink>
 
-                <NavLink
-                  to="/chats"
-                  className={({ isActive }) =>
-                    `app-shell__link ${isActive ? "app-shell__link--active" : ""}`
-                  }
-                >
-                  Chats
-                </NavLink>
-              </nav>
+              <NavLink
+                to="/chats"
+                style={({ isActive }) => ({
+                  ...linkStyle,
+                  ...(isActive ? activeLinkStyle : {}),
+                })}
+              >
+                Chats
+              </NavLink>
 
-              <Button type="button" variant="secondary" onClick={handleLogout}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                style={{
+                  marginLeft: 8,
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #ced4da",
+                  background: "#fff",
+                  cursor: "pointer",
+                }}
+              >
                 Logout
-              </Button>
-            </div>
+              </button>
+            </nav>
           )}
         </div>
       </header>
 
-      <main className="app-shell__main">
-        <div className="app-shell__content">
+      <main style={{ padding: "24px" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <Outlet />
         </div>
       </main>

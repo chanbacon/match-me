@@ -1,8 +1,11 @@
 import { createContext, useContext } from "react";
+import type { User } from "../../shared/types/user";
 
 type AuthContextType = {
-  token: string | null,
-  login: (token: string) => void,
+  me: User | undefined,
+  isAuthenticated: boolean,
+  isLoading: boolean,
+  login: (token: string) => Promise<void>,
   logout: () => void;
 }
 

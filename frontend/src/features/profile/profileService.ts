@@ -8,40 +8,9 @@ export type CityData = {
   longitude: number;
 };
 
-function getUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Missing authentication token");
-  }
-
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) {
-      throw new Error("Invalid token");
-    }
-
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const decoded = JSON.parse(atob(base64));
-
-    if (!decoded.sub) {
-      throw new Error("Token subject is missing");
-    }
-
-    return decoded.sub;
-  } catch {
-    throw new Error("Failed to decode authentication token");
-  }
-}
-
-function getProfileUrl(): string {
-  const userId = getUserIdFromToken();
-  return `/api/v1/users/${userId}/profile`;
-}
-
 export async function getMyProfile(): Promise<ProfileData | null> {
   try {
-    const res = await apiClient.get<ProfileData>(getProfileUrl());
+    const res = await apiClient.get<ProfileData>("/profile");
     return res.data;
   } catch (error: any) {
     if (error.response?.status === 404) {
@@ -54,19 +23,14 @@ export async function getMyProfile(): Promise<ProfileData | null> {
 export async function createMyProfile(
   data: UpdateProfileRequest
 ): Promise<ProfileData> {
-  const res = await apiClient.post<ProfileData>(getProfileUrl(), data);
+  const res = await apiClient.post<ProfileData>("/me/profile", data);
   return res.data;
 }
 
 export async function updateMyProfile(
   data: UpdateProfileRequest
 ): Promise<ProfileData> {
-  const res = await apiClient.put<ProfileData>(getProfileUrl(), data);
-  return res.data;
-}
-
-export async function getCities(): Promise<CityData[]> {
-  const res = await apiClient.get<CityData[]>("/api/v1/cities");
+  const res = await apiClient.patch<ProfileData>("/me/profile", data);
   return res.data;
 }
 
@@ -74,11 +38,12 @@ export async function uploadMyAvatar(file: File) {
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await apiClient.post("/me/avatar", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  const res = await apiClient.post("/me/profilePicture", formData);
+  return res.data;
+}
 
+// See endpoint vajab backendi järgi veel kinnitamist
+export async function getCities(): Promise<CityData[]> {
+  const res = await apiClient.get<CityData[]>("/cities");
   return res.data;
 }

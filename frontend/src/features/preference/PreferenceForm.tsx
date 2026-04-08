@@ -6,23 +6,25 @@ import type {
   CreatePreferenceRequest,
 } from "../../shared/types/preference";
 import Button from "../../shared/ui/Button";
-import "./PreferenceForm.css";
 
 type Props = {
   preference: PreferenceData | null;
   onSave: (data: CreatePreferenceRequest) => Promise<void>;
 };
 
-type ArrayPreferenceKey = "genders" | "roles";
-
 const genders: Gender[] = ["Male", "Female", "Other"];
 const roles: Role[] = ["Driver", "Passenger", "Both"];
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
 export default function PreferenceForm({ preference, onSave }: Props) {
   const [form, setForm] = useState<CreatePreferenceRequest>({
     genders: [],
-    roles: [],
-    radius: 10,
+    role: "Both",
+    radius: 0,
+    talkativeLevel: 3,
   });
 
   const [isSaving, setIsSaving] = useState(false);
@@ -33,24 +35,20 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
     setForm({
       genders: preference.genders,
-      roles: preference.roles,
-      radius: preference.radius,
+      role: preference.role,
+      radius: clamp(preference.radius, 0, 5),
+      talkativeLevel: clamp(preference.talkativeLevel, 0, 7),
     });
   }, [preference]);
 
-  function toggleArrayValue<T extends string>(
-    key: ArrayPreferenceKey,
-    value: T
-  ) {
-    setForm((prev: CreatePreferenceRequest) => {
-      const current = prev[key] as T[];
-      const exists = current.includes(value);
-
+  function toggleGender(value: Gender) {
+    setForm((prev) => {
+      const exists = prev.genders.includes(value);
       return {
         ...prev,
-        [key]: exists
-          ? current.filter((item) => item !== value)
-          : [...current, value],
+        genders: exists
+          ? prev.genders.filter((g) => g !== value)
+          : [...prev.genders, value],
       };
     });
   }
@@ -58,9 +56,27 @@ export default function PreferenceForm({ preference, onSave }: Props) {
   function handleNumberChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
 
-    setForm((prev: CreatePreferenceRequest) => ({
+    if (value === "") {
+      return;
+    }
+
+    let numericValue = parseInt(value, 10);
+
+    if (Number.isNaN(numericValue)) {
+      return;
+    }
+
+    if (name === "radius") {
+      numericValue = clamp(numericValue, 0, 5);
+    }
+
+    if (name === "talkativeLevel") {
+      numericValue = clamp(numericValue, 0, 7);
+    }
+
+    setForm((prev) => ({
       ...prev,
-      [name]: Number(value),
+      [name]: numericValue,
     }));
   }
 
@@ -115,7 +131,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
                     className="preference-form__checkbox"
                     type="checkbox"
                     checked={checked}
-                    onChange={() => toggleArrayValue("genders", g)}
+                    onChange={() => toggleGender(g)}
                   />
                   <span className="preference-form__option-text">{g}</span>
                 </label>
@@ -126,37 +142,31 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
         <section className="preference-form__section">
           <div className="preference-form__section-header">
-            <h3 className="preference-form__section-title">Preferred roles</h3>
+            <h3 className="preference-form__section-title">Preferred role</h3>
             <p className="preference-form__section-description">
-              Choose which ride roles fit your preference.
+              Choose which ride role fits your preference best.
             </p>
           </div>
 
-          <div className="preference-form__options">
-            {roles.map((r) => {
-              const checked = form.roles.includes(r);
-
-              return (
-                <label
-                  key={r}
-                  className={`preference-form__option ${
-                    checked ? "preference-form__option--active" : ""
-                  }`}
-                >
-                  <input
-                    className="preference-form__checkbox"
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleArrayValue("roles", r)}
-                  />
-                  <span className="preference-form__option-text">{r}</span>
-                </label>
-              );
-            })}
-          </div>
+          <select
+            className="preference-form__input"
+            value={form.role}
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                role: e.target.value as Role,
+              }))
+            }
+          >
+            {roles.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
         </section>
 
-        <section className="preference-form__section preference-form__section--full">
+        <section className="preference-form__section">
           <div className="preference-form__section-header">
             <h3 className="preference-form__section-title">Maximum radius</h3>
             <p className="preference-form__section-description">
@@ -173,8 +183,41 @@ export default function PreferenceForm({ preference, onSave }: Props) {
               className="preference-form__input"
               name="radius"
               type="number"
-              min={1}
+              min={0}
+              max={5}
+              step={1}
               value={form.radius}
+              onChange={handleNumberChange}
+            />
+          </div>
+        </section>
+
+        <section className="preference-form__section">
+          <div className="preference-form__section-header">
+            <h3 className="preference-form__section-title">
+              Talkative level (0–7)
+            </h3>
+            <p className="preference-form__section-description">
+              Choose how talkative you would prefer your match to be.
+            </p>
+          </div>
+
+          <div className="preference-form__radius-wrap">
+            <label
+              className="preference-form__label"
+              htmlFor="talkativeLevel"
+            >
+              Preferred talkative level
+            </label>
+            <input
+              id="talkativeLevel"
+              className="preference-form__input"
+              name="talkativeLevel"
+              type="number"
+              min={0}
+              max={7}
+              step={1}
+              value={form.talkativeLevel}
               onChange={handleNumberChange}
             />
           </div>

@@ -1,11 +1,12 @@
 import type { LoginResponse } from "./authTypes";
-import { api } from "../../shared/api/api";
+import apiClient from "../../shared/api/apiClient"
 
 export async function register(email: string, password: string): Promise<void> {
-  return api.register(email, password);
+  return apiClient.post("/auth/register", { email, password });
 }
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
-  return api.login(email, password);
+  const res = await apiClient.post<LoginResponse>("/auth/login", { email, password });
+  return res.data;
 }
 

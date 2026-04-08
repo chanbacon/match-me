@@ -21,6 +21,7 @@ export default function ChatPage() {
         try {
           const fetchedMessages = await chatService.getMessages(currentChatId);
           if (currentChatId !== activeChatId) return;
+          setError(null);
           setMessages(fetchedMessages);
         } catch (err) {
           setMessages([]);
@@ -38,6 +39,7 @@ export default function ChatPage() {
       async function fetchChats() {
         try {
           const fetchedChats = await chatService.getChats();
+          setError(null);
           setChats(fetchedChats);
         } catch (err) {
           setChats([]);
@@ -68,7 +70,6 @@ export default function ChatPage() {
       status: "sending"
     }
     setMessages(prev => [...prev, newMessage]);
-    setError(null);
     try {
       await chatService.sendMessage(chatId, content);
       setMessages(prev => 
@@ -96,11 +97,6 @@ export default function ChatPage() {
           return message;
         })
       )
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Something went wrong");
-      }
     } 
   } 
 
@@ -118,7 +114,6 @@ export default function ChatPage() {
         return message;
       })
     )
-    setError(null);
     try {
       await chatService.sendMessage(chatId, content);
       setMessages(prev => 
@@ -146,11 +141,6 @@ export default function ChatPage() {
           return message;
         })
       )
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Something went wrong");
-      }
     } 
   }
 
@@ -161,6 +151,7 @@ export default function ChatPage() {
     
   return (
     <div className="chat-page">
+      {error && <div className="error">{error}</div>}
       <div className="chat-list">
         <ChatList chats={chats} activeChatId={activeChatId} onSelectChat={handleSelectChat}/>
       </div>

@@ -47,20 +47,38 @@ export default function ProfilePage() {
   useEffect(() => {
     async function load() {
       try {
-        const [bioData, profileData, preferenceData, citiesData] =
-          await Promise.all([
-            getUserBio(),
-            getMyProfile(),
-            getUserPreference(),
-            getCities(),
-          ]);
+        const results = await Promise.allSettled([
+          getUserBio(),
+          getMyProfile(),
+          getUserPreference(),
+          getCities(),
+        ]);
 
-        setBio(bioData);
-        setProfile(profileData);
-        setPreference(preferenceData);
-        setCities(citiesData);
-      } catch (error) {
-        console.error("Failed to load profile page data", error);
+        const [bioResult, profileResult, preferenceResult, citiesResult] = results;
+
+        if (bioResult.status === "fulfilled") {
+          setBio(bioResult.value);
+        } else {
+          console.error("Failed to load bio", bioResult.reason);
+        }
+
+        if (profileResult.status === "fulfilled") {
+          setProfile(profileResult.value);
+        } else {
+          console.error("Failed to load profile", profileResult.reason);
+        }
+
+        if (preferenceResult.status === "fulfilled") {
+          setPreference(preferenceResult.value);
+        } else {
+          console.error("Failed to load preference", preferenceResult.reason);
+        }
+
+        if (citiesResult.status === "fulfilled") {
+          setCities(citiesResult.value);
+        } else {
+          console.error("Failed to load cities", citiesResult.reason);
+        }
       } finally {
         setIsLoading(false);
       }

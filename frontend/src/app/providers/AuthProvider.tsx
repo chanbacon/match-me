@@ -1,27 +1,31 @@
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query"
 
 import { AuthContext } from "./AuthContext";
+import { useMe } from "../../shared/hooks/useMe";
 
 type Props = {
   children: ReactNode;
 };
 
 export function AuthProvider ({ children }: Props) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token")); 
-  
-  const login = (token: string) => {
-    setToken(token);
+  const queryClient = useQueryClient();
+  const { data: me, isLoading } = useMe();
+  const isAuthenticated = !!me;
+
+  async function login(token: string) {
+    if (!token) return;
     localStorage.setItem("token", token);
+    await queryClient.invalidateQueries({ queryKey: ["me"] });    
   }
 
-  const logout = () => {
-    setToken(null);
+  function logout() {
     localStorage.removeItem("token");
+    queryClient.clear();
   }
 
   return (
-    <AuthContext.Provider value={{ token, login, logout }}>
+    <AuthContext.Provider value={{ me, isAuthenticated, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

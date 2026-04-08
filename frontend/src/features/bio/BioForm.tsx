@@ -9,7 +9,6 @@ import type {
   MusicGenre,
   TravelPattern,
 } from "../../shared/types/bio";
-import "./BioForm.css";
 
 type CityOption = {
   id: string;
@@ -44,6 +43,10 @@ const travelPatterns: TravelPattern[] = [
   "EventBased",
 ];
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 export default function BioForm({ bio, cities, onSave }: Props) {
   const [form, setForm] = useState<CreateBioRequest>({
     gender: "Other",
@@ -60,29 +63,69 @@ export default function BioForm({ bio, cities, onSave }: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!bio) return;
+useEffect(() => {
+  if (!bio) return;
 
-    setForm({
-      gender: bio.gender,
-      role: bio.role,
-      musicGenres: bio.musicGenres,
-      travelPatterns: bio.travelPatterns,
-      talkativeLevel: bio.talkativeLevel,
-      latitude: bio.latitude,
-      longitude: bio.longitude,
-      frequentDestinations: bio.frequentDestinations,
-    });
-  }, [bio]);
+  setForm({
+    gender: bio.gender,
+    role: bio.role,
+    musicGenres: bio.musicGenres,
+    travelPatterns: bio.travelPatterns,
+    talkativeLevel: clamp(bio.talkativeLevel, 0, 7),
+    latitude: bio.latitude,
+    longitude: bio.longitude,
+    frequentDestinations: bio.frequentDestinations,
+  });
+
+  // leia lähim linn bio koordinaatide järgi
+  let nearestCity: CityOption | null = null;
+  let nearestDistance = Infinity;
+
+  for (const city of cities) {
+    const distance = getDistance(
+      bio.latitude,
+      bio.longitude,
+      city.latitude,
+      city.longitude
+    );
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestCity = city;
+    }
+  }
+
+  setSelectedCityId(nearestCity?.id ?? "");
+}, [bio, cities]);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) {
     const { name, value } = e.target;
 
+    if (name === "talkativeLevel") {
+      if (value === "") {
+        return;
+      }
+
+      let numericValue = parseInt(value, 10);
+
+      if (Number.isNaN(numericValue)) {
+        return;
+      }
+
+      numericValue = clamp(numericValue, 0, 7);
+
+      setForm((prev) => ({
+        ...prev,
+        talkativeLevel: numericValue,
+      }));
+      return;
+    }
+
     setForm((prev) => ({
       ...prev,
-      [name]: name === "talkativeLevel" ? Number(value) : value,
+      [name]: value,
     }));
   }
 
@@ -123,25 +166,51 @@ export default function BioForm({ bio, cities, onSave }: Props) {
     }));
   }
 
-  function handleUseCurrentLocation() {
-    if (!navigator.geolocation) {
-      setMessage("Geolocation is not supported.");
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setSelectedCityId("");
-        setForm((prev) => ({
-          ...prev,
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        }));
-        setMessage("Location updated.");
-      },
-      () => setMessage("Could not get location.")
-    );
+function handleUseCurrentLocation() {
+  if (!navigator.geolocation) {
+    setMessage("Geolocation is not supported.");
+    return;
   }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const latitude = pos.coords.latitude;
+      const longitude = pos.coords.longitude;
+
+      let nearestCity: CityOption | null = null;
+      let nearestDistance = Infinity;
+
+      for (const city of cities) {
+        const distance = getDistance(
+          latitude,
+          longitude,
+          city.latitude,
+          city.longitude
+        );
+
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestCity = city;
+        }
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        latitude,
+        longitude,
+      }));
+
+      if (nearestCity) {
+        setSelectedCityId(nearestCity.id);
+        setMessage(`Location updated. Nearest city: ${nearestCity.name}`);
+      } else {
+        setSelectedCityId("");
+        setMessage("Location updated, but no city found.");
+      }
+    },
+    () => setMessage("Could not get location.")
+  );
+}
 
   function handleFrequentDestinationsChange(
     e: React.ChangeEvent<HTMLSelectElement>
@@ -156,7 +225,27 @@ export default function BioForm({ bio, cities, onSave }: Props) {
       frequentDestinations: values,
     }));
   }
+  function getDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) {
+  const toRad = (value: number) => (value * Math.PI) / 180;
 
+  const R = 6371; // km
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
@@ -235,6 +324,7 @@ export default function BioForm({ bio, cities, onSave }: Props) {
             value={form.talkativeLevel}
             min={0}
             max={7}
+            step={1}
             onChange={handleChange}
           />
         </div>
