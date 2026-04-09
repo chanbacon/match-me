@@ -1,7 +1,12 @@
 export type User = {
   id: string;
-  name: string | null;
-  profilePictureUrl: string | null;
+  name: string;
+  profilePictureUri: string;
+  accountId: string;
+  bioId?: string | null;
+  profileId: string | null;
+  preferenceId: string | null;
+  connections: string[];
 };
 
 export type ProfileData = {

@@ -52,7 +52,7 @@ export const mockApi: Api = {
       throw new Error("Invalid email or password");
     }
     return {
-      token: "fake-token"
+      accessToken: "fake-token"
     };
   },
 

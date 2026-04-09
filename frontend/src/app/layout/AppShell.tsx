@@ -14,7 +14,7 @@ const activeLinkStyle = {
 };
 
 export default function AppShell() {
-  const { logout, token } = useAuth();
+  const { logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -51,7 +51,7 @@ export default function AppShell() {
         >
           <h1 style={{ margin: 0, fontSize: "1.25rem" }}>MatchMe</h1>
 
-          {token && (
+          {isAuthenticated && (
             <nav
               style={{
                 display: "flex",

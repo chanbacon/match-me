@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
-import { useMe } from "../../shared/hooks/useMe";
 import "./HomePage.css";
+import { useAuth } from "../../app/providers/AuthContext";
 
 export default function HomePage() {
-  const { me, isLoading } = useMe();
-
-  const isAuthenticated = !!me;
-  const isProfileComplete = Boolean(me?.aboutMe?.trim());
+  const { me, isAuthenticated, isLoading } = useAuth();
+  const isProfileComplete = !!me?.bioId && !!me?.profileId && !!me?.preferenceId
 
   return (
     <main className="home">
