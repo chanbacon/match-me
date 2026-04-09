@@ -13,7 +13,6 @@ import kood.matchme.backend.application.port.out.UserRepositoryPort;
 import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.port.out.auth.RegisterPort;
 import kood.matchme.backend.domain.exception.NotFound;
-import kood.matchme.backend.domain.exception.UploadFailed;
 import kood.matchme.backend.domain.model.User;
 
 @Slf4j
@@ -43,9 +42,8 @@ public class ProfilePictureService implements UpdateProfilePictureUseCase {
     if (!oldUri.equals(defaultUri)) {
       try {
         imageRepository.delete(oldUri);
-      } catch (UploadFailed ex) {
-        log.warn("Failed to delete old user picture. " + ex.getMessage());
-        ex.printStackTrace();
+      } catch (NotFound ex) {
+        log.info("Old profile picture does not exist. Skipping deleting it.");
       }
     }
 
@@ -64,9 +62,8 @@ public class ProfilePictureService implements UpdateProfilePictureUseCase {
     if (!uri.equals(defaultPictureUri)) {
       try {
         imageRepository.delete(uri);
-      } catch (UploadFailed ex) {
-        log.warn("Failed to delete old user picture");
-        ex.printStackTrace();
+      } catch (NotFound ex) {
+        log.info("Old profile picture does not exist. Skipping deleting it.");
       }
     }
 

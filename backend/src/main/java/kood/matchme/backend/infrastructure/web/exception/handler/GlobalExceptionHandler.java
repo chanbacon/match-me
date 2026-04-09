@@ -4,12 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.UnsupportedMediaTypeStatusException;
 
 import tools.jackson.databind.exc.MismatchedInputException;
 
@@ -51,6 +53,20 @@ public class GlobalExceptionHandler {
     return ResponseEntity
         .status(HttpStatus.BAD_REQUEST)
         .body(errors);
+  }
+
+  @ExceptionHandler(UnsupportedMediaTypeStatusException.class)
+  public ResponseEntity<Map<String, Object>> handleUnsupportedMediaTypeStatus(UnsupportedMediaTypeStatusException ex) {
+    var message = Map.<String, Object>of(
+        "error", "Media type is not supported",
+        "provided", ex.getContentType().toString(),
+        "supported", ex.getSupportedMediaTypes().stream()
+            .map(MediaType::toString)
+            .toList());
+
+    return ResponseEntity
+        .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+        .body(message);
   }
 
   @ExceptionHandler(InvalidPropertyValue.class)

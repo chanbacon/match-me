@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -12,6 +13,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import kood.matchme.backend.application.port.out.ImageRepositoryPort;
+import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.exception.UploadFailed;
 
 @Service
@@ -24,7 +26,7 @@ public class ImageRepositoryAdapter implements ImageRepositoryPort {
     var name = UUID.randomUUID().toString() + "." + extension;
     var path = IMAGE_DIR.resolve(name);
     try {
-      Files.createDirectories(path);
+      Files.createDirectories(IMAGE_DIR);
       Files.copy(stream, path, StandardCopyOption.REPLACE_EXISTING);
       return URI.create(name);
     } catch (IOException ex) {
@@ -36,8 +38,10 @@ public class ImageRepositoryAdapter implements ImageRepositoryPort {
   public void delete(URI uri) {
     try {
       Files.delete(IMAGE_DIR.resolve(Path.of(uri.toString())));
+    } catch (NoSuchFileException ex) {
+      throw new NotFound("Image file");
     } catch (IOException ex) {
-      throw new UploadFailed("Could not delete image file. " + ex.getMessage());
+      throw new RuntimeException(ex);
     }
   }
 

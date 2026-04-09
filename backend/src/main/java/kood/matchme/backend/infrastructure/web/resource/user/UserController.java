@@ -3,14 +3,21 @@ package kood.matchme.backend.infrastructure.web.resource.user;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.UnsupportedMediaTypeStatusException;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.user.UserQueryUseCase;
 import kood.matchme.backend.application.service.ProfilePictureService;
 import kood.matchme.backend.domain.exception.NotFound;
@@ -18,6 +25,7 @@ import kood.matchme.backend.domain.exception.UploadFailed;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.view.UserView.UserDetailsView;
 import kood.matchme.backend.infrastructure.mapper.domain.UserMapper;
+import kood.matchme.backend.infrastructure.web.exception.InvalidPropertyValue;
 
 @RestController
 @RequestMapping("/api/users")
@@ -28,6 +36,11 @@ public class UserController {
   private final ProfilePictureService profilePictureService;
   private final UserQueryUseCase userQueryService;
   private final UserMapper mapper;
+
+  private static final Set<MediaType> ALLOWED_CONTENT_TYPES = List.of(
+      "png", "jpeg", "gif", "webp", "avif").stream()
+      .map(type -> MediaType.parseMediaType("image/" + type))
+      .collect(Collectors.toSet());
 
   @GetMapping("/{id}")
   public ResponseEntity<UserResponse> get(
@@ -43,7 +56,17 @@ public class UserController {
       @PathVariable String userId,
       @RequestParam("file") MultipartFile file) {
 
+    var contentType = file.getContentType();
+    var type = Optional.ofNullable(contentType)
+        .map(MediaType::parseMediaType);
+    if (type.isEmpty() || !ALLOWED_CONTENT_TYPES.contains(type.get())) {
+      throw new UnsupportedMediaTypeStatusException(type.orElse(null), List.copyOf(ALLOWED_CONTENT_TYPES));
+    }
+
     var parts = Arrays.asList(file.getOriginalFilename().split("\\."));
+    if (parts.size() < 2)
+      throw new InvalidPropertyValue("Filename should contain file extension");
+
     var name = parts.get(parts.size() - 2);
     var extension = parts.getLast();
 
