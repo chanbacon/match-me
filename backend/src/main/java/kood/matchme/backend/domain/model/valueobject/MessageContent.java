@@ -7,4 +7,8 @@ public record MessageContent(
   public final String toString() {
     return content;
   }
+
+  public static MessageContent from(String text) {
+    return new MessageContent(text);
+  }
 }

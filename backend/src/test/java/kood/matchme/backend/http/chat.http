@@ -1,0 +1,17 @@
+@api = http://localhost:8080/api
+
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "foo@test.com",
+  "password": "foo_password"
+}
+###
+
+@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI3OTA3NWJhMy1iN2EzLTRhOWQtOTFiNy0xZTkwMGEyZDVkODciLCJpYXQiOjE3NzQ4OTA2MTEsImV4cCI6MTc3NDg5NDIxMX0.SvsjzQMlxiTaxjw1WR1O8UjVpHT24baWkz80qzJtZe8fjNI8reqqzWPUemXERSJ-cCOQFtLMdQ9NC3paGotSUQ
+
+POST {{api}}/me/chats
+Authorization: Bearer {{jwt}}
+###

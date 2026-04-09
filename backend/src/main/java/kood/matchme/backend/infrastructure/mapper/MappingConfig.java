@@ -8,6 +8,7 @@ import kood.matchme.backend.infrastructure.mapper.helper.EntityReferenceMapper;
 import kood.matchme.backend.infrastructure.mapper.helper.OptionalMapper;
 import kood.matchme.backend.infrastructure.mapper.helper.UriMapper;
 import kood.matchme.backend.infrastructure.mapper.valueobject.EmailMapper;
+import kood.matchme.backend.infrastructure.mapper.valueobject.MessageContentMapper;
 import kood.matchme.backend.infrastructure.mapper.valueobject.SearchRadiusMapper;
 import kood.matchme.backend.infrastructure.mapper.valueobject.TalkativeLevelMapper;
 
@@ -19,6 +20,7 @@ import kood.matchme.backend.infrastructure.mapper.valueobject.TalkativeLevelMapp
     SearchRadiusMapper.class,
     TalkativeLevelMapper.class,
     EmailMapper.class,
+    MessageContentMapper.class,
 }, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface MappingConfig {
 

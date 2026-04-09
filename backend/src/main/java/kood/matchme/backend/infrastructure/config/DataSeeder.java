@@ -1,7 +1,9 @@
 package kood.matchme.backend.infrastructure.config;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.boot.CommandLineRunner;
@@ -13,15 +15,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import kood.matchme.backend.application.port.in.auth.LoginUseCase;
 import kood.matchme.backend.application.port.in.auth.RegistrationUseCase;
 import kood.matchme.backend.application.port.out.auth.JwtPort;
+import kood.matchme.backend.domain.model.enums.ConnectionStatus;
 import kood.matchme.backend.domain.model.valueobject.Email;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.Location;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.CityEntity;
+import kood.matchme.backend.infrastructure.adapter.persistence.entity.ConnectionEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.AccountJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.CityJpaRepository;
+import kood.matchme.backend.infrastructure.adapter.persistence.repository.ConnectionJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.UserJpaRepository;
 import kood.matchme.backend.infrastructure.web.auth.AuthRequest;
 
@@ -37,6 +43,7 @@ public class DataSeeder {
   private final AccountJpaRepository accountRepository;
   private final CityJpaRepository cityRepository;
   private final UserJpaRepository userRepository;
+  private final ConnectionJpaRepository connectionRepository;
 
   @Bean
   CommandLineRunner initDatabase() {
@@ -65,12 +72,26 @@ public class DataSeeder {
         .map(this::loginAccount)
         .forEach(log::info);
 
-    userRepository.setProfilePictureUri(
-        users.get(0).email(),
-        "cat-sus.png");
-    userRepository.setProfilePictureUri(
-        users.get(1).email(),
-        "cat-angy.png");
+    var fooUser = accountRepository.findByEmail(users.get(0).email())
+        .get().getUser();
+    var barUser = accountRepository.findByEmail(users.get(1).email())
+        .get().getUser();
+
+    fooUser.setProfilePictureUri("cat-sus.png");
+    barUser.setProfilePictureUri("cat-angy.png");
+
+    userRepository.save(fooUser);
+    userRepository.save(barUser);
+
+    var connectionFooBar = new ConnectionEntity()
+        .setId(UUID.randomUUID())
+        .setInitiator(fooUser)
+        .setReceiver(barUser)
+        .setInitiatedAt(Instant.now())
+        .setAcceptedAt(Instant.now())
+        .setStatus(ConnectionStatus.Accepted);
+
+    connectionRepository.save(connectionFooBar);
   }
 
   private String createAccount(AuthRequest req) {
