@@ -17,11 +17,11 @@ type UserGet = {
 };
 
 function getRecommendationsUrl(): string {
-  return "/api/recommendations";
+  return "/recommendations";
 }
 
 export async function getUserById(userId: string): Promise<RecommendationUser> {
-  const res = await apiClient.get<UserGet>(`/api/users/${userId}`);
+  const res = await apiClient.get<UserGet>(`/users/${userId}`);
 
   return {
     id: res.data.id,
@@ -53,7 +53,7 @@ export async function getRecommendations(): Promise<RecommendationUser[]> {
 }
 
 export async function sendConnectionRequest(receiverId: string) {
-  const res = await apiClient.post("/api/connections", {
+  const res = await apiClient.post("/connections", {
     receiverId,
   });
 

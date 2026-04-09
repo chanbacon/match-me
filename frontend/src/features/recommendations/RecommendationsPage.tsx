@@ -26,9 +26,9 @@ export default function RecommendationsPage() {
       // kui backend tühi → fallback
       if (data.length === 0) {
         setRecommendations([
-          { id: "1", name: "Anna", profilePictureUrl: null },
-          { id: "2", name: "Mark", profilePictureUrl: null },
-          { id: "3", name: "Laura", profilePictureUrl: null },
+          { id: "1", name: "Annabel", profilePictureUrl: null },
+          { id: "2", name: "Tauro", profilePictureUrl: null },
+          { id: "3", name: "Mirjam", profilePictureUrl: null },
         ]);
       } else {
         setRecommendations(data);
@@ -38,9 +38,9 @@ export default function RecommendationsPage() {
 
       // fallback kui backend error
       setRecommendations([
-        { id: "1", name: "Anna", profilePictureUrl: null },
-        { id: "2", name: "Mark", profilePictureUrl: null },
-        { id: "3", name: "Laura", profilePictureUrl: null },
+        { id: "1", name: "Annabel", profilePictureUrl: null },
+        { id: "2", name: "Tauro", profilePictureUrl: null },
+        { id: "3", name: "Mirjam", profilePictureUrl: null },
       ]);
     } finally {
       setIsLoading(false);

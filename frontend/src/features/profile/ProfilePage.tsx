@@ -43,6 +43,7 @@ export default function ProfilePage() {
   const [preference, setPreference] = useState<PreferenceData | null>(null);
   const [cities, setCities] = useState<CityData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -63,9 +64,12 @@ export default function ProfilePage() {
         }
 
         if (profileResult.status === "fulfilled") {
+          console.log("PROFILE LOADED:", profileResult.value);
           setProfile(profileResult.value);
+          setProfileError(null);
         } else {
           console.error("Failed to load profile", profileResult.reason);
+          setProfileError("Failed to load profile.");
         }
 
         if (preferenceResult.status === "fulfilled") {
@@ -98,6 +102,7 @@ export default function ProfilePage() {
       }
     } catch (error) {
       console.error("Failed to save bio", error);
+      throw error;
     }
   }
 
@@ -106,12 +111,28 @@ export default function ProfilePage() {
       if (!profile) {
         const created = await createMyProfile(data);
         setProfile(created);
+        setProfileError(null);
       } else {
         const updated = await updateMyProfile(data);
         setProfile(updated);
+        setProfileError(null);
       }
-    } catch (error) {
+    } catch (error: any) {
+      if (error.response?.status === 409) {
+        try {
+          const existing = await getMyProfile();
+          if (existing) {
+            setProfile(existing);
+            setProfileError(null);
+            return;
+          }
+        } catch (reloadError) {
+          console.error("Failed to reload existing profile", reloadError);
+        }
+      }
+
       console.error("Failed to save profile", error);
+      throw error;
     }
   }
 
@@ -126,14 +147,18 @@ export default function ProfilePage() {
       }
     } catch (error) {
       console.error("Failed to save preference", error);
+      throw error;
     }
   }
 
   async function handleAvatarUpload(file: File) {
     try {
       await uploadMyAvatar(file);
+      const refreshedProfile = await getMyProfile();
+      setProfile(refreshedProfile);
     } catch (error) {
       console.error("Failed to upload avatar", error);
+      throw error;
     }
   }
 
@@ -167,6 +192,15 @@ export default function ProfilePage() {
         <Card>
           {profile ? (
             <ProfileForm profile={profile} onSave={handleProfileSave} />
+          ) : profileError ? (
+            <div className="profile-page__empty">
+              <p className="profile-page__empty-label">Profile setup</p>
+              <h2 className="profile-page__empty-title">Could not load profile</h2>
+              <p className="profile-page__empty-description">
+                Your profile could not be loaded right now. Please refresh the page
+                and try again.
+              </p>
+            </div>
           ) : (
             <div className="profile-page__empty">
               <p className="profile-page__empty-label">Profile setup</p>

@@ -53,7 +53,7 @@ export default function ConnectionsPage() {
             rejectedAt: null,
             otherUser: {
               id: "2",
-              name: "Anna",
+              name: "Kairit",
               profilePictureUrl: null,
             },
           },
@@ -67,7 +67,7 @@ export default function ConnectionsPage() {
             rejectedAt: null,
             otherUser: {
               id: "3",
-              name: "Mark",
+              name: "Markus",
               profilePictureUrl: null,
             },
           },
@@ -89,7 +89,7 @@ export default function ConnectionsPage() {
           rejectedAt: null,
           otherUser: {
             id: "2",
-            name: "Anna",
+            name: "Kairit",
             profilePictureUrl: null,
           },
         },
@@ -103,7 +103,7 @@ export default function ConnectionsPage() {
           rejectedAt: null,
           otherUser: {
             id: "3",
-            name: "Mark",
+            name: "Markus",
             profilePictureUrl: null,
           },
         },
