@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import AvatarUpload from "./components/AvatarUpload";
 import ProfileForm from "./components/ProfileForm";
 
@@ -38,12 +39,18 @@ import Loader from "../../shared/ui/Loader";
 import "./ProfilePage.css";
 
 export default function ProfilePage() {
+  const queryClient = useQueryClient();
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [preference, setPreference] = useState<PreferenceData | null>(null);
   const [cities, setCities] = useState<CityData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
+
+  async function syncCurrentUser() {
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
+    await queryClient.refetchQueries({ queryKey: ["me"], type: "active" });
+  }
 
   useEffect(() => {
     async function load() {
@@ -100,6 +107,7 @@ export default function ProfilePage() {
         const updated = await replaceUserBio(data);
         setBio(updated);
       }
+      await syncCurrentUser();
     } catch (error) {
       console.error("Failed to save bio", error);
       throw error;
@@ -117,6 +125,7 @@ export default function ProfilePage() {
         setProfile(updated);
         setProfileError(null);
       }
+      await syncCurrentUser();
     } catch (error: any) {
       if (error.response?.status === 409) {
         try {
@@ -124,6 +133,7 @@ export default function ProfilePage() {
           if (existing) {
             setProfile(existing);
             setProfileError(null);
+            await syncCurrentUser();
             return;
           }
         } catch (reloadError) {
@@ -145,6 +155,7 @@ export default function ProfilePage() {
         const updated = await replaceUserPreference(data);
         setPreference(updated);
       }
+      await syncCurrentUser();
     } catch (error) {
       console.error("Failed to save preference", error);
       throw error;
