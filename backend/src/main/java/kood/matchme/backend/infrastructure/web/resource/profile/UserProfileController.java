@@ -3,8 +3,6 @@ package kood.matchme.backend.infrastructure.web.resource.profile;
 import java.net.URI;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,18 +21,13 @@ public class UserProfileController {
   private final ProfileMapper mapper;
 
   @GetMapping
-  public ResponseEntity<ProfileResponse> get(
-      @PathVariable String userId,
-      Authentication authentication) {
-    var profile = userId.equals(authentication.getPrincipal().toString())
-        ? profileService.get()
-        : profileService.get(Id.of(userId));
+  public ResponseEntity<ProfileResponse> get(@PathVariable String userId) {
+    var profile = profileService.get(Id.of(userId));
     var dto = mapper.toDto(profile);
     return ResponseEntity.ok(dto);
   }
 
   @PostMapping
-  @PreAuthorize("#userId == authentication.principal")
   public ResponseEntity<ProfileResponse> post(
       @PathVariable String userId,
       @Validated(Full.class) @RequestBody ProfileRequest request) {
@@ -46,7 +39,6 @@ public class UserProfileController {
   }
 
   @PutMapping
-  @PreAuthorize("#userId == authentication.principal")
   public ResponseEntity<ProfileResponse> put(
       @PathVariable String userId,
       @Validated(Full.class) @RequestBody ProfileRequest request) {
@@ -57,7 +49,6 @@ public class UserProfileController {
   }
 
   @PatchMapping
-  @PreAuthorize("#userId == authentication.principal")
   public ResponseEntity<ProfileResponse> patch(
       @PathVariable String userId,
       @Validated @RequestBody ProfileRequest request) {
