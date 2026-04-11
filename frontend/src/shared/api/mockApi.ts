@@ -1,3 +1,5 @@
+// global mockApi not longer used - this file is to be deleted
+
 import type { Chat, Message } from "../../features/chat/chatTypes";
 import type { Api } from "./apiTypes";
 
@@ -31,13 +33,13 @@ const chats: Chat[] = [{
     otherUserId: "mum",
     lastMessage: "Good night",
     lastMessageAt: "2025-02-05 23:50",
-    unreadCount: 1
+    hasUnread: true
   },{
     id: "001",
     otherUserId: "dad",
     lastMessage: "How is it going?",
     lastMessageAt: "2025-02-04 10:00",
-    unreadCount: 0
+    hasUnread: false
   }]
 
 export const mockApi: Api = {
@@ -58,19 +60,6 @@ export const mockApi: Api = {
 
   async getMessages(chatId) {
     return messages.filter(message => message.chatId === chatId).map(message => ({ ...message }));
-  },
-
-  async sendMessage(chatId, content) {
-    const newMessage:Message = {
-      id: Date.now().toString(),
-      chatId: chatId,
-      senderId: "me",
-      content: content,
-      createdAt: new Date().toISOString(),
-      status: "sent"
-    }
-    messages.push(newMessage);
-    return { ...newMessage };
   },
 
   async getChats() {

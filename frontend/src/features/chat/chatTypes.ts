@@ -3,7 +3,7 @@ export type Chat = {
     otherUserId: string,
     lastMessage: string,
     lastMessageAt: string,
-    unreadCount: number
+    hasUnread: boolean
 }
 
 export type Message = {
@@ -12,6 +12,7 @@ export type Message = {
     senderId: string,
     content: string,
     createdAt: string,
-    status: "sending" | "sent" | "failed"
-    readAt?: string | null
+    status: "sending" | "sent" | "failed",
+    readAt?: string | null,
+    clientMessageId?: string
 }
