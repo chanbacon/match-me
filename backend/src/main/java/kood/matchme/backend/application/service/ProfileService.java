@@ -34,6 +34,10 @@ public class ProfileService implements ProfileUseCase {
   public Profile get(Id<User> otherId) {
     var userId = auth.getContext().id();
 
+    if (userId.equals(otherId))
+      return repository.findByUserId(otherId)
+          .orElseThrow(() -> new NotFound("Profile"));
+
     var connectionStatus = friendsQueryService.between(otherId, userId)
         .map(Connection::status);
 
