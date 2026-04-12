@@ -62,6 +62,19 @@ export default function BioForm({ bio, cities, onSave }: Props) {
   const [selectedCityId, setSelectedCityId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const selectedCity = cities.find((city) => city.id === selectedCityId) ?? null;
+  const hasLocation = form.latitude !== 0 || form.longitude !== 0;
+  const mapBounds = hasLocation
+    ? {
+        west: form.longitude - 0.03,
+        east: form.longitude + 0.03,
+        south: form.latitude - 0.02,
+        north: form.latitude + 0.02,
+      }
+    : null;
+  const mapUrl = mapBounds
+    ? `https://www.openstreetmap.org/export/embed.html?bbox=${mapBounds.west}%2C${mapBounds.south}%2C${mapBounds.east}%2C${mapBounds.north}&layer=mapnik&marker=${form.latitude}%2C${form.longitude}`
+    : null;
 
 useEffect(() => {
   if (!bio) return;
@@ -424,17 +437,41 @@ function handleUseCurrentLocation() {
           <div className="bio-form__coordinate-card">
             <span className="bio-form__coordinate-label">Latitude</span>
             <strong className="bio-form__coordinate-value">
-              {form.latitude}
+              {form.latitude.toFixed(5)}
             </strong>
           </div>
 
           <div className="bio-form__coordinate-card">
             <span className="bio-form__coordinate-label">Longitude</span>
             <strong className="bio-form__coordinate-value">
-              {form.longitude}
+              {form.longitude.toFixed(5)}
             </strong>
           </div>
         </div>
+
+        {hasLocation && mapUrl && (
+          <div className="bio-form__map-card">
+            <div className="bio-form__map-header">
+              <div>
+                <span className="bio-form__map-label">Selected location</span>
+                <strong className="bio-form__map-title">
+                  {selectedCity?.name ?? "Pinned from coordinates"}
+                </strong>
+              </div>
+              <span className="bio-form__map-caption">
+                {form.latitude.toFixed(5)}, {form.longitude.toFixed(5)}
+              </span>
+            </div>
+
+            <iframe
+              className="bio-form__map-frame"
+              title="Current location map"
+              src={mapUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        )}
       </section>
 
       <section className="bio-form__section">

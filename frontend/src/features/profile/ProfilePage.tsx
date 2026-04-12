@@ -33,6 +33,7 @@ import type {
   CreatePreferenceRequest,
 } from "../../shared/types/preference";
 
+import { useMe } from "../../shared/hooks/useMe";
 import Button from "../../shared/ui/Button";
 import Card from "../../shared/ui/Card";
 import Loader from "../../shared/ui/Loader";
@@ -40,12 +41,17 @@ import "./ProfilePage.css";
 
 export default function ProfilePage() {
   const queryClient = useQueryClient();
+  const { data: me } = useMe();
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [preference, setPreference] = useState<PreferenceData | null>(null);
   const [cities, setCities] = useState<CityData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
+
+  const avatarUrl = me?.profilePictureUri
+    ? `http://localhost:8080/api/images/${me.profilePictureUri}`
+    : null;
 
   async function syncCurrentUser() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -165,8 +171,7 @@ export default function ProfilePage() {
   async function handleAvatarUpload(file: File) {
     try {
       await uploadMyAvatar(file);
-      const refreshedProfile = await getMyProfile();
-      setProfile(refreshedProfile);
+      await syncCurrentUser();
     } catch (error) {
       console.error("Failed to upload avatar", error);
       throw error;
@@ -198,7 +203,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-page__content">
-        <AvatarUpload onUpload={handleAvatarUpload} />
+        <AvatarUpload avatarUrl={avatarUrl} onUpload={handleAvatarUpload} />
 
         <Card>
           {profile ? (
