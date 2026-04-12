@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
     var message = Map.<String, Object>of(
         "error", "Media type is not supported",
         "provided", ex.getContentType().toString(),
-        "supported", ex.getSupportedMediaTypes().stream()
+        "supported", ex.getSupportedMediaTypes().parallelStream()
             .map(MediaType::toString)
             .toList());
 

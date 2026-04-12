@@ -15,6 +15,10 @@ public record Location(
   public static final long LONGITUDE_MIN = -180;
   public static final long LONGITUDE_MAX = 180;
 
+  public Location move(double angle, double km) {
+    return Location.move(this, angle, km);
+  }
+
   public double distance(Location other) {
     return Location.distance(this, other);
   }
@@ -26,4 +30,21 @@ public record Location(
     return 6371 * Math.acos(a * b + c);
   }
 
+  public static Location move(Location source, double angle, double km) {
+    double earthRadius = 6371.01;
+
+    double lat1 = Math.toRadians(source.latitude());
+    double lon1 = Math.toRadians(source.longitude());
+
+    // Angular distance
+    double ad = km / earthRadius;
+
+    double lat2 = Math.asin(Math.sin(lat1) * Math.cos(ad) +
+        Math.cos(lat1) * Math.sin(ad) * Math.cos(angle));
+
+    double lon2 = lon1 + Math.atan2(Math.sin(angle) * Math.sin(ad) * Math.cos(lat1),
+        Math.cos(ad) - Math.sin(lat1) * Math.sin(lat2));
+
+    return new Location(Math.toDegrees(lat2), Math.toDegrees(lon2));
+  }
 }

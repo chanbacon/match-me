@@ -1,5 +1,6 @@
 package kood.matchme.backend.infrastructure.adapter.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -32,6 +33,13 @@ public class ProfileRepositoryAdapter implements UserDataRepositoryPort<Profile>
   public void save(Profile data) {
     var entity = mapper.toEntity(data);
     repository.save(entity);
+  }
+
+  @Override
+  @Transactional
+  public void saveAll(List<Profile> data) {
+    var entities = data.parallelStream().map(mapper::toEntity).toList();
+    repository.saveAll(entities);
   }
 
 }

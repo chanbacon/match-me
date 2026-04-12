@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import kood.matchme.backend.application.port.in.recommendation.RecommendationQueryUseCase;
 import lombok.RequiredArgsConstructor;
+
+import kood.matchme.backend.application.port.in.recommendation.RecommendationQueryUseCase;
+import kood.matchme.backend.infrastructure.mapper.domain.RecommendationMapper;
 
 @RestController
 @RequestMapping("/api/users/{userId}/recommendations")
@@ -19,13 +21,14 @@ import lombok.RequiredArgsConstructor;
 public class UserRecommendationsController {
 
   private final RecommendationQueryUseCase recommendationService;
+  private final RecommendationMapper mapper;
 
   @GetMapping
   public ResponseEntity<List<RecommendationResponse>> get(
       @PathVariable String userId) {
-    var recommendations = recommendationService.get()
-        .stream()
-        .map(r -> new RecommendationResponse(r.id().toString()))
+    List<RecommendationResponse> recommendations = recommendationService.get()
+        .parallelStream()
+        .map(mapper::toDto)
         .toList();
     return ResponseEntity.ok(recommendations);
   }

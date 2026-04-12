@@ -1,5 +1,6 @@
 package kood.matchme.backend.infrastructure.adapter.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -17,21 +18,28 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BioRepositoryAdapter implements UserDataRepositoryPort<Bio> {
 
-  private final BioJpaRepository bioRepository;
-  private final BioMapper bioMapper;
+  private final BioJpaRepository repository;
+  private final BioMapper mapper;
 
   @Override
   @Transactional(readOnly = true)
   public Optional<Bio> findByUserId(Id<User> userId) {
-    return bioRepository.findByUser_Id(userId.id())
-        .map(bioMapper::toDomain);
+    return repository.findByUser_Id(userId.id())
+        .map(mapper::toDomain);
   }
 
   @Override
   @Transactional
   public void save(Bio bio) {
-    var entity = bioMapper.toEntity(bio);
-    bioRepository.save(entity);
+    var entity = mapper.toEntity(bio);
+    repository.save(entity);
+  }
+
+  @Override
+  @Transactional
+  public void saveAll(List<Bio> data) {
+    var entities = data.parallelStream().map(mapper::toEntity).toList();
+    repository.saveAll(entities);
   }
 
 }

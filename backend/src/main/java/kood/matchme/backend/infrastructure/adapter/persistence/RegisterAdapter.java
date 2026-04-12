@@ -1,6 +1,7 @@
 package kood.matchme.backend.infrastructure.adapter.persistence;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,12 +31,24 @@ public class RegisterAdapter implements RegisterPort {
 
   @Override
   @Transactional
-  public void register(Account account, User user) {
+  public void save(Account account, User user) {
     var accountEntity = accountMapper.toEntity(account);
     var userEntity = userMapper.toEntity(user);
 
     entityManager.persist(accountEntity);
     entityManager.persist(userEntity);
+  }
+
+  @Override
+  @Transactional
+  public void saveAll(List<Account> accounts, List<User> users) {
+    for (var i = 0; i < accounts.size(); i++) {
+      var accountEntity = accountMapper.toEntity(accounts.get(i));
+      var userEntity = userMapper.toEntity(users.get(i));
+
+      entityManager.persist(accountEntity);
+      entityManager.persist(userEntity);
+    }
   }
 
   @Override

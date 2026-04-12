@@ -26,7 +26,7 @@ public class CityController {
   @GetMapping("/byName")
   public ResponseEntity<List<CityResponse>> findByName(
       @RequestParam String name) {
-    var cities = queryCityService.byName(name).stream()
+    var cities = queryCityService.byName(name).parallelStream()
         .limit(10)
         .map(mapper::toDto)
         .toList();
@@ -40,7 +40,7 @@ public class CityController {
       @RequestParam @Positive double radius) {
     var location = new Location(latitude, longitude);
     var searchRadius = new SearchRadius(radius);
-    var cities = queryCityService.inRange(location, searchRadius).stream()
+    var cities = queryCityService.inRange(location, searchRadius).parallelStream()
         .limit(10)
         .map(mapper::toDto)
         .toList();
@@ -56,8 +56,7 @@ public class CityController {
 
   @GetMapping
   public ResponseEntity<List<CityResponse>> get() {
-    // TODO paginate
-    var cities = queryCityService.all().stream()
+    var cities = queryCityService.all().parallelStream()
         .map(mapper::toDto)
         .toList();
     return ResponseEntity.ok(cities);

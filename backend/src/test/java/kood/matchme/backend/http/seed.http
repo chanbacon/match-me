@@ -1,0 +1,35 @@
+@api = http://localhost:8080/api
+
+# @name seed
+POST {{api}}/seed?amount=1000
+###
+
+@email = {{seed.response.body.$[0].email}}
+@password = {{seed.response.body.$[0].password}}
+
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+###
+
+@access_token = {{login.response.body.accessToken}}
+
+GET {{api}}/me
+Authorization: Bearer {{access_token}}
+###
+
+GET {{api}}/profilePicture
+Authorization: Bearer {{access_token}}
+###
+
+GET {{api}}/recommendations
+Authorization: Bearer {{access_token}}
+###
+
+DELETE {{api}}/seed
+###

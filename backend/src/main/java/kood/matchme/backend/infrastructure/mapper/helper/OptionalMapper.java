@@ -25,13 +25,13 @@ public interface OptionalMapper {
   default <T> Optional<List<Id<T>>> mapIds(List<String> values) {
     return values == null
         ? Optional.empty()
-        : Optional.of(values.stream().map(s -> Id.<T>of(s)).toList());
+        : Optional.of(values.parallelStream().map(s -> Id.<T>of(s)).toList());
   }
 
   private <T extends Enum<T>> Optional<List<T>> mapEnums(List<String> values, @TargetType Class<T> enumClass) {
     return values == null
         ? Optional.empty()
-        : Optional.of(values.stream().map(s -> Enum.valueOf(enumClass, s)).toList());
+        : Optional.of(values.parallelStream().map(s -> Enum.valueOf(enumClass, s)).toList());
   }
 
   default Optional<List<MusicGenre>> mapMusicGenres(List<String> values) {

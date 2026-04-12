@@ -2,6 +2,7 @@ package kood.matchme.backend.application.port.out;
 
 import java.io.InputStream;
 import java.net.URI;
+import java.util.List;
 
 public interface ImageRepositoryPort {
   /**
@@ -14,6 +15,11 @@ public interface ImageRepositoryPort {
    * @return URI of that image to access it
    */
   URI store(InputStream stream, String filename, String extension);
+
+  /**
+   * Returns all stored images
+   */
+  List<URI> findAll();
 
   /**
    * Sets profile picture of authenticated user to default one and deletes old

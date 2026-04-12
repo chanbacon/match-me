@@ -1,9 +1,7 @@
 package kood.matchme.backend.application.service;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
@@ -16,6 +14,7 @@ import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Bio;
 import kood.matchme.backend.domain.model.Preference;
 import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.MatchResult;
 import kood.matchme.backend.domain.model.enums.Role;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.TalkativeLevel;
@@ -29,41 +28,31 @@ public class RecommendationService implements RecommendationQueryUseCase {
   private final UserDataRepositoryPort<Preference> preferenceRepository;
   private final UserDataRepositoryPort<Bio> bioRepository;
 
-  private final double MINIMUM_MATCHING_SCORE = 5;
   private final double MAXIMUM_DISTANCE_KM = 5;
 
   private final double MUSIC_GENRES_WEIGHT = 1;
   private final double TRAVEL_PATTERNS_WEIGHT = 3;
   private final double DESTINATIONS_WEIGHT = 2;
 
-  record MatchResult(Id<User> userId, Double score) {
-  }
-
   @Override
-  public List<Id<User>> get() {
-    var scores = new HashMap<Id<User>, Double>();
-
+  public List<MatchResult> get() {
+    var userId = authPort.getContext().id();
     var userIds = userRepository.findAllIds();
 
-    for (var userId : userIds) {
-      var score = getMatchScoreWith(userId);
-      if (score.isEmpty())
-        continue;
-      scores.put(userId, score.get());
-    }
-
-    var entries = scores.entrySet().stream()
-        .sorted((a, b) -> (int) (b.getValue() - a.getValue()))
-        .map(Entry::getKey)
+    var scores = userIds.parallelStream()
+        .flatMap(otherId -> getMatchScoreBetween(userId, otherId)
+            .map(score -> new MatchResult(otherId, score))
+            .stream())
+        .sorted((a, b) -> Double.compare(
+            b.score(),
+            a.score()))
         .toList();
 
-    return entries;
+    return scores;
   }
 
   @Override
-  public Optional<Double> getMatchScoreWith(Id<User> otherId) {
-    var userId = authPort.getContext().id();
-
+  public Optional<Double> getMatchScoreBetween(Id<User> userId, Id<User> otherId) {
     if (otherId.equals(userId))
       return Optional.empty();
 
@@ -112,9 +101,6 @@ public class RecommendationService implements RecommendationQueryUseCase {
         + (commonTravelPatterns.size()) * TRAVEL_PATTERNS_WEIGHT
         + (commonDestinations.size()) * DESTINATIONS_WEIGHT
         + Math.max(0, (MAXIMUM_DISTANCE_KM - distance));
-
-    if (matchingScore < MINIMUM_MATCHING_SCORE)
-      return Optional.empty();
 
     return Optional.of(matchingScore);
   }

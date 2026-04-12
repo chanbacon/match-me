@@ -25,7 +25,7 @@ public class LevenshteinCitySearchService implements CitySearchByNameCase {
   @Override
   @Transactional(readOnly = true)
   public List<CityEntity> findByName(String name) {
-    return cityRepository.findAll().stream()
+    return cityRepository.findAll().parallelStream()
         .sorted(Comparator.comparingInt(city -> levenshtein(city.getName(), name)))
         .limit(10)
         .toList();
