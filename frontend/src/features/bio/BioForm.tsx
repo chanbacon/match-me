@@ -42,6 +42,7 @@ const travelPatterns: TravelPattern[] = [
   "Flexible",
   "EventBased",
 ];
+const talkativeLevelOptions = [0, 1, 2, 3, 4, 5, 6, 7];
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -115,26 +116,6 @@ useEffect(() => {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) {
     const { name, value } = e.target;
-
-    if (name === "talkativeLevel") {
-      if (value === "") {
-        return;
-      }
-
-      let numericValue = parseInt(value, 10);
-
-      if (Number.isNaN(numericValue)) {
-        return;
-      }
-
-      numericValue = clamp(numericValue, 0, 7);
-
-      setForm((prev) => ({
-        ...prev,
-        talkativeLevel: numericValue,
-      }));
-      return;
-    }
 
     setForm((prev) => ({
       ...prev,
@@ -326,20 +307,28 @@ function handleUseCurrentLocation() {
         </div>
 
         <div className="bio-form__field">
-          <label className="bio-form__label" htmlFor="talkativeLevel">
+          <label className="bio-form__label">
             Talkative level
           </label>
-          <input
-            id="talkativeLevel"
-            className="bio-form__input"
-            type="number"
-            name="talkativeLevel"
-            value={form.talkativeLevel}
-            min={0}
-            max={7}
-            step={1}
-            onChange={handleChange}
-          />
+          <div className="bio-form__choice-grid">
+            {talkativeLevelOptions.map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={`bio-form__choice ${
+                  form.talkativeLevel === level ? "bio-form__choice--active" : ""
+                }`}
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    talkativeLevel: level,
+                  }))
+                }
+              >
+                {level}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="bio-form__field bio-form__field--full">
@@ -386,7 +375,7 @@ function handleUseCurrentLocation() {
             ))}
           </select>
           <p className="bio-form__hint">
-            Choose the travel styles that describe you best.
+            Hold Ctrl or Cmd to select multiple options.
           </p>
         </div>
       </div>

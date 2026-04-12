@@ -91,6 +91,36 @@
   line-height: 1.5;
 }
 
+.bio-form__choice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bio-form__choice {
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  font: inherit;
+  font-weight: 700;
+}
+
+.bio-form__choice:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.bio-form__choice--active {
+  border-color: #60a5fa;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .bio-form__section {
   display: grid;
   gap: 18px;
@@ -221,6 +251,10 @@
 @media (max-width: 900px) {
   .bio-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  .bio-form__choice-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .bio-form__coordinates {

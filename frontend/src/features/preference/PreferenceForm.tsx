@@ -14,6 +14,8 @@ type Props = {
 
 const genders: Gender[] = ["Male", "Female", "Other"];
 const roles: Role[] = ["Driver", "Passenger", "Both"];
+const radiusOptions = [0, 1, 2, 3, 4, 5];
+const talkativeLevelOptions = [0, 1, 2, 3, 4, 5, 6, 7];
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -51,33 +53,6 @@ export default function PreferenceForm({ preference, onSave }: Props) {
           : [...prev.genders, value],
       };
     });
-  }
-
-  function handleNumberChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const { name, value } = e.target;
-
-    if (value === "") {
-      return;
-    }
-
-    let numericValue = parseInt(value, 10);
-
-    if (Number.isNaN(numericValue)) {
-      return;
-    }
-
-    if (name === "radius") {
-      numericValue = clamp(numericValue, 0, 5);
-    }
-
-    if (name === "talkativeLevel") {
-      numericValue = clamp(numericValue, 0, 7);
-    }
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: numericValue,
-    }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -168,58 +143,63 @@ export default function PreferenceForm({ preference, onSave }: Props) {
 
         <section className="preference-form__section">
           <div className="preference-form__section-header">
-            <h3 className="preference-form__section-title">Maximum radius</h3>
+            <h3 className="preference-form__section-title">
+              Maximum radius in kilometers
+            </h3>
             <p className="preference-form__section-description">
               Set the maximum distance for your match recommendations.
             </p>
           </div>
 
-          <div className="preference-form__radius-wrap">
-            <label className="preference-form__label" htmlFor="radius">
-              Radius in kilometers
-            </label>
-            <input
-              id="radius"
-              className="preference-form__input"
-              name="radius"
-              type="number"
-              min={0}
-              max={5}
-              step={1}
-              value={form.radius}
-              onChange={handleNumberChange}
-            />
+          <div className="preference-form__choice-grid">
+            {radiusOptions.map((radius) => (
+              <button
+                key={radius}
+                type="button"
+                className={`preference-form__choice ${
+                  form.radius === radius ? "preference-form__choice--active" : ""
+                }`}
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    radius,
+                  }))
+                }
+              >
+                <span className="preference-form__choice-title">{radius}</span>
+              </button>
+            ))}
           </div>
         </section>
 
         <section className="preference-form__section">
           <div className="preference-form__section-header">
-            <h3 className="preference-form__section-title">
-              Talkative level (0–7)
-            </h3>
+            <h3 className="preference-form__section-title">Talkative level</h3>
             <p className="preference-form__section-description">
               Choose how talkative you would prefer your match to be.
             </p>
           </div>
 
-          <div className="preference-form__radius-wrap">
-            <label
-              className="preference-form__label"
-              htmlFor="talkativeLevel"
-            >
-              Preferred talkative level
-            </label>
-            <input
-              id="talkativeLevel"
-              className="preference-form__input"
-              name="talkativeLevel"
-              type="number"
-              min={0}
-              max={7}
-              step={1}
-              value={form.talkativeLevel}
-              onChange={handleNumberChange}
-            />
+          <div className="preference-form__choice-grid preference-form__choice-grid--compact">
+            {talkativeLevelOptions.map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={`preference-form__choice preference-form__choice--compact ${
+                  form.talkativeLevel === level
+                    ? "preference-form__choice--active"
+                    : ""
+                }`}
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    talkativeLevel: level,
+                  }))
+                }
+              >
+                <span className="preference-form__choice-title">{level}</span>
+              </button>
+            ))}
           </div>
         </section>
       </div>
