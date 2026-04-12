@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import apiClient from "../api/apiClient";
 import type { User } from "../types/user";
 
-
 export function useMe() {
   return useQuery({
       queryKey: ["me"],

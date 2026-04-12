@@ -10,10 +10,11 @@ export function MessageList( { messages, onRetry }: Props) {
 		<div>
       {messages.map(message => (
 			  <div key={message.id} className={message.senderId === "me" ? "my-message message" : "other-message message"}>
-				<span>{message.content}</span><span>{message.createdAt}</span>
-        {message.status === "sending" && <span>Sending...</span>}
+				<div>{message.content}</div>
+				<div>{message.createdAt}</div>
+        {message.status === "sending" && <div>Sending...</div>}
 				{message.status === "failed" && 
-        <span onClick={() => onRetry(message.id)}>Retry</span>}</div>
+        <div onClick={() => onRetry(message.id)}>Retry</div>}</div>
       ))}
     </div>
 	)

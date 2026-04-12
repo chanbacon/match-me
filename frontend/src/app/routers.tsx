@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
+
 import { ProtectedRoute } from "./layout/ProtectedRoute";
 import { RequireProfileComplete } from "./layout/RequireProfileComplete";
 import AppShell from "./layout/AppShell";

@@ -1,4 +1,6 @@
-// import { mockApi } from "./mockApi";
-import { realApi } from "./realApi";
+// global mockApi not longer used - this file is to be deleted
 
-export const api = realApi;
+import { mockApi } from "./mockApi";
+// import { realApi } from "./realApi";
+
+export const api = mockApi;
