@@ -42,7 +42,8 @@ public class UserQueryService implements UserQueryUseCase {
       return UserFriendView.of(user);
 
     // query recommendation
-    var isRecommended = recommendationService.getMatchScoreWith(userId)
+    var isRecommended = recommendationService.getMatchScoreBetween(
+        callerId, userId)
         .isPresent();
 
     if (isRecommended)

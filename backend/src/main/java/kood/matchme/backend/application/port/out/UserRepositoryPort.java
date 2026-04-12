@@ -26,4 +26,9 @@ public interface UserRepositoryPort {
    * Saves user state
    */
   void save(User user);
+
+  /**
+   * Deletes all users
+   */
+  void deleteAll();
 }

@@ -55,7 +55,7 @@ public class RegisterService implements RegistrationUseCase {
         Optional.empty(),
         new ArrayList<>());
 
-    registerAdapter.register(account, user);
+    registerAdapter.save(account, user);
   }
 
   private static final List<String> FIRST_NAMES = List.of(

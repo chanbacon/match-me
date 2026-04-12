@@ -29,14 +29,14 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
 
   @Override
   public List<User> findAll() {
-    return userRepository.findAll().stream()
+    return userRepository.findAll().parallelStream()
         .map(mapper::toDomain)
         .toList();
   }
 
   @Override
   public List<Id<User>> findAllIds() {
-    return userRepository.findAllIds().stream()
+    return userRepository.findAllIds().parallelStream()
       .map(mapper::toId)
       .toList();
   }
@@ -45,6 +45,11 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
   public void save(User user) {
     var entity = mapper.toEntity(user);
     userRepository.save(entity);
+  }
+
+  @Override
+  public void deleteAll() {
+    userRepository.deleteAll();
   }
 
 }

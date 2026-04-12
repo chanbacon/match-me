@@ -6,5 +6,5 @@ import jakarta.validation.constraints.Pattern;
  * Valid email
  */
 public record Email(
-    @Pattern(regexp = "\\w+@w+\\.\\w+") String address) {
+    @Pattern(regexp = "^[a-z0-9_.-]+@[a-z]+\\.[a-z]+$") String address) {
 }

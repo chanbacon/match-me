@@ -47,7 +47,8 @@ public class ProfileService implements ProfileUseCase {
     var isFriendshipPending = connectionStatus
         .filter(ConnectionStatus.Pending::equals)
         .isPresent();
-    var isRecommended = recommendationService.get().contains(otherId);
+    var isRecommended = recommendationService.get().parallelStream()
+        .anyMatch(m -> m.userId().equals(otherId));
 
     if (!(isRecommended || isFriendshipPending || areFriends))
       throw new NotFound("User");
