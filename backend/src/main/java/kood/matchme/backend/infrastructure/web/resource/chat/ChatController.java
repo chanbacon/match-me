@@ -17,6 +17,7 @@ import kood.matchme.backend.application.port.in.chat.QueryChatUseCase;
 import kood.matchme.backend.application.port.in.chat.QueryMessageUseCase;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.mapper.domain.ChatMapper;
+import kood.matchme.backend.infrastructure.web.resource.Auth;
 
 @RestController
 @RequestMapping("/api/users/{userId}/chats")
@@ -31,7 +32,8 @@ public class ChatController {
   @GetMapping
   public ResponseEntity<List<ChatPreviewResponse>> get(
       @PathVariable String userId) {
-    var chats = queryChatService.all();
+    var callerId = Auth.getId();
+    var chats = queryChatService.all(callerId);
     var dtos = chats.stream()
         .map(chatMapper::toPreview)
         .toList();
@@ -44,9 +46,9 @@ public class ChatController {
       @PathVariable String chatId,
       @RequestParam(defaultValue = "0") @Positive Integer page,
       @RequestParam(defaultValue = "20") @Positive Integer size) {
-
-    var chat = queryChatService.byId(Id.of(chatId));
-    var messages = queryMessageUseCase.byChatId(Id.of(chatId), page, size);
+    var callerId = Auth.getId();
+    var chat = queryChatService.byId(callerId, Id.of(chatId));
+    var messages = queryMessageUseCase.byChatId(callerId, Id.of(chatId), page, size);
     var dto = chatMapper.toDto(chat, messages);
     return ResponseEntity.ok(dto);
   }

@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import kood.matchme.backend.application.port.in.chat.QueryChatUseCase;
 import kood.matchme.backend.application.port.in.chat.StartChatUseCase;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.port.out.chat.ChatRepositoryPort;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
@@ -22,42 +21,37 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 @RequiredArgsConstructor
 public class ChatService implements QueryChatUseCase, StartChatUseCase {
 
-  private final AuthenticationPort authPort;
   private final ChatRepositoryPort chatRepository;
   private final ConnectionRepositoryPort connectionRepository;
 
   @Override
-  public List<Id<Chat>> all() {
-    var userId = authPort.getContext().id();
-    return chatRepository.findByUserId(userId).stream()
+  public List<Id<Chat>> all(Id<User> callerId) {
+    return chatRepository.findByUserId(callerId).stream()
         .map(Chat::id)
         .toList();
   }
 
   @Override
-  public Chat byId(Id<Chat> chatId) {
-    var userId = authPort.getContext().id();
+  public Chat byId(Id<User> callerId, Id<Chat> chatId) {
     return chatRepository.findById(chatId)
-        .filter(c -> c.participantIds().contains(userId))
+        .filter(c -> c.participantIds().contains(callerId))
         .orElseThrow(() -> new NotFound("Chat"));
   }
 
   @Override
-  public Chat start(List<Id<User>> userIds) {
-    var userId = authPort.getContext().id();
-
+  public Chat start(Id<User> callerId, List<Id<User>> userIds) {
     var participantIds = new HashSet<Id<User>>();
     participantIds.addAll(userIds);
 
     var noConnectionWithAnyParticipant = participantIds.stream()
-        .anyMatch(id -> connectionRepository.findByParticipantIds(id, userId)
+        .anyMatch(id -> connectionRepository.findByParticipantIds(id, callerId)
             .filter(c -> c.status().equals(ConnectionStatus.Accepted))
             .isEmpty());
 
     if (noConnectionWithAnyParticipant)
       throw new NotFound("User");
 
-    participantIds.add(userId);
+    participantIds.add(callerId);
 
     var existingChat = chatRepository.findByParticipantIds(participantIds.stream().toList());
     if (existingChat.isPresent())

@@ -46,8 +46,9 @@ public class ChatWebSocket {
       @Payload ChatRequest chatRequest,
       Principal principal) {
 
+    var callerId = Id.<User>of(principal.toString());
     var participantIds = List.of(Id.<User>of(chatRequest.userId()));
-    var chat = startChatUseCase.start(participantIds);
+    var chat = startChatUseCase.start(callerId, participantIds);
 
     // Notify every participant, including the creator
     chat.participantIds().forEach(userId -> messagingTemplate.convertAndSendToUser(
@@ -61,10 +62,12 @@ public class ChatWebSocket {
       @Payload MessageRequest messageRequest,
       Principal principal) {
 
+    Id<User> callerId = Id.of(principal.toString());
     Id<Chat> chatId = Id.of(messageRequest.chatId());
+
     var content = MessageContent.from(messageRequest.content());
-    var savedMessage = sendMessageUseCase.send(chatId, content);
-    var chat = queryChatUseCase.byId(chatId);
+    var savedMessage = sendMessageUseCase.send(callerId, chatId, content);
+    var chat = queryChatUseCase.byId(callerId, chatId);
 
     var response = toResponse(savedMessage, messageRequest.clientMessageId());
 
