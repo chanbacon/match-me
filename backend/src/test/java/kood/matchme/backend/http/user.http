@@ -1,11 +1,22 @@
 @api = http://localhost:8080/api
 
-@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI3OTA3NWJhMy1iN2EzLTRhOWQtOTFiNy0xZTkwMGEyZDVkODciLCJpYXQiOjE3NzQ4OTA2MTEsImV4cCI6MTc3NDg5NDIxMX0.SvsjzQMlxiTaxjw1WR1O8UjVpHT24baWkz80qzJtZe8fjNI8reqqzWPUemXERSJ-cCOQFtLMdQ9NC3paGotSUQ
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "foo@test.com",
+  "password": "foo_password"
+}
+###
+
+@jwt = {{login.response.body.accessToken}}
 
 GET {{api}}/me
 Authorization: Bearer {{jwt}}
 ###
 
+# @name post_picture
 POST {{api}}/me/profilePicture
 Authorization: Bearer {{jwt}}
 Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
@@ -15,14 +26,16 @@ Content-Disposition: form-data; name="text"
 
 title
 ------WebKitFormBoundary7MA4YWxkTrZu0gW
-Content-Disposition: form-data; name="file"; filename="cat-sus.png"
-Content-Type: image/png
+Content-Disposition: form-data; name="file"; filename="shrek.jpg"
+Content-Type: image/jpeg
 
-< ./cat-sus.png
+< ./images/ayaya.avif
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ###
 
-GET {{api}}/images/bbecb6eb-3bab-41ea-a37d-74d69aae4b27.png
+@id = {{post_picture.response.body.$}}
+
+GET {{api}}/images/{{id}}
 Authorization: Bearer {{jwt}}
 ###
 

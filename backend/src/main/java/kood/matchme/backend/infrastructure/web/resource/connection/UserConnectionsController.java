@@ -31,7 +31,7 @@ public class UserConnectionsController {
   public ResponseEntity<List<ConnectionResponse>> get(
       @PathVariable String userId) {
     var connections = queryConnectionService.all()
-        .stream()
+        .parallelStream()
         .map(mapper::toDto)
         .toList();
     return ResponseEntity.ok(connections);

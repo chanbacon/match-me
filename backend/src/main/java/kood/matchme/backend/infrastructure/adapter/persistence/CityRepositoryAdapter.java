@@ -38,7 +38,7 @@ public class CityRepositoryAdapter implements CitySearchPort {
   @Transactional(readOnly = true)
   public List<City> findAll() {
     return cityRepository.findAll()
-        .stream()
+        .parallelStream()
         .map(mapper::toDomain)
         .toList();
   }
@@ -47,7 +47,7 @@ public class CityRepositoryAdapter implements CitySearchPort {
   @Transactional(readOnly = true)
   public List<City> findByName(String name) {
     return citySearchByNameService.findByName(name)
-        .stream()
+        .parallelStream()
         .map(mapper::toDomain)
         .toList();
   }
@@ -63,16 +63,16 @@ public class CityRepositoryAdapter implements CitySearchPort {
   @Transactional(readOnly = true)
   public List<City> findInRange(Location center, SearchRadius radius) {
     return citySearchInRangeService.findInRangeKm(center.latitude(), center.longitude(), radius.radius())
-        .stream()
+        .parallelStream()
         .map(mapper::toDomain)
         .toList();
   }
 
   @Override
   @Transactional(readOnly = true)
-  public List<City> findUserBioCities(Id<User> userId) {
+  public List<City> findUserBioFrequentDestinations(Id<User> userId) {
     return cityRepository.findByBios_User_Id(userId.id())
-        .stream()
+        .parallelStream()
         .map(mapper::toDomain)
         .toList();
   }

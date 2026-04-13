@@ -11,7 +11,6 @@ import kood.matchme.backend.domain.model.Profile;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.enums.ConnectionStatus;
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.exception.AccessDenied;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
 
@@ -35,6 +34,10 @@ public class ProfileService implements ProfileUseCase {
   public Profile get(Id<User> otherId) {
     var userId = auth.getContext().id();
 
+    if (userId.equals(otherId))
+      return repository.findByUserId(otherId)
+          .orElseThrow(() -> new NotFound("Profile"));
+
     var connectionStatus = friendsQueryService.between(otherId, userId)
         .map(Connection::status);
 
@@ -44,10 +47,11 @@ public class ProfileService implements ProfileUseCase {
     var isFriendshipPending = connectionStatus
         .filter(ConnectionStatus.Pending::equals)
         .isPresent();
-    var isRecommended = recommendationService.get().contains(otherId);
+    var isRecommended = recommendationService.get().parallelStream()
+        .anyMatch(m -> m.userId().equals(otherId));
 
     if (!(isRecommended || isFriendshipPending || areFriends))
-      throw new AccessDenied();
+      throw new NotFound("User");
 
     return repository.findByUserId(otherId)
         .orElseThrow(() -> new NotFound("Profile"));

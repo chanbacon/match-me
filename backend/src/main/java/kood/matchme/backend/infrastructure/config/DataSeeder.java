@@ -117,7 +117,7 @@ public class DataSeeder {
         "password", req.password(),
         "id", userId,
         "token", token)
-        .entrySet().stream()
+        .entrySet().parallelStream()
         .map(kv -> String.format("%12s ", kv.getKey()) + kv.getValue())
         .collect(Collectors.joining("\n"));
     return " -----------\n" + info;

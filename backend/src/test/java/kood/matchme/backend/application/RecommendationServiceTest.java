@@ -154,10 +154,10 @@ public class RecommendationServiceTest {
 
     var recommendations = service.get();
 
-    assertEquals(false, recommendations.contains(user.id()));
-    assertEquals(false, recommendations.contains(awful.id()));
-    assertEquals(0, recommendations.indexOf(perfect.id()));
-    assertEquals(1, recommendations.indexOf(almostPerfect.id()));
-    assertEquals(2, recommendations.indexOf(average.id()));
+    assertEquals(false, recommendations.parallelStream().anyMatch(m -> m.userId().equals(user.id())));
+    assertEquals(false, recommendations.parallelStream().anyMatch(m -> m.userId().equals(awful.id())));
+    assertEquals(perfect.id(), recommendations.get(0).userId());
+    assertEquals(almostPerfect.id(), recommendations.get(1).userId());
+    assertEquals(average.id(), recommendations.get(2).userId());
   }
 }

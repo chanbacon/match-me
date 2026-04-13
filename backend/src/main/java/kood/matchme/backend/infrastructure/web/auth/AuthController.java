@@ -23,7 +23,7 @@ public class AuthController {
   public ResponseEntity<AuthResponse> register(
       @Valid @RequestBody AuthRequest registerData) {
 
-    var email = registerData.email();
+    var email = registerData.email().toLowerCase();
     var password = registerData.password();
 
     registerPort.register(new Email(email), password);

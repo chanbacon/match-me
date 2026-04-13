@@ -20,8 +20,9 @@ export default function LoginPage() {
       setIsLoading(true);
 
       const res = await authService.login(email, password);
+      console.log(res);
 
-      login(res.token);    
+      login(res.accessToken);    
       navigate("/recommendations");   
       
     } catch (err) {

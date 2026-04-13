@@ -1,12 +1,14 @@
 import { Navigate, Outlet } from "react-router-dom";
-
-import { useAuth } from "../providers/AuthContext";
+import { useMe } from "../../shared/hooks/useMe";
 
 export function ProtectedRoute() {
-  const { token } = useAuth();
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  } else {
-    return <Outlet />;
+  const { data: me, isLoading, error } = useMe();
+  if (isLoading) {
+    return null;
   }
+  if (error || !me) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  return <Outlet />;
 }

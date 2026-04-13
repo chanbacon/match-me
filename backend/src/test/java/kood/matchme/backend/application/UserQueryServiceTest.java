@@ -54,7 +54,7 @@ public class UserQueryServiceTest {
         .thenReturn(Optional.of(target));
     when(connectionRepo.findByParticipantIds(user.id(), target.id()))
         .thenReturn(Optional.empty());
-    when(recommendationService.getMatchScoreWith(target.id()))
+    when(recommendationService.getMatchScoreBetween(user.id(), target.id()))
         .thenReturn(Optional.empty());
 
     assertThrows(NotFound.class, () -> {
@@ -73,7 +73,7 @@ public class UserQueryServiceTest {
         .thenReturn(Optional.of(target));
     when(connectionRepo.findByParticipantIds(user.id(), target.id()))
         .thenReturn(Optional.empty());
-    when(recommendationService.getMatchScoreWith(target.id()))
+    when(recommendationService.getMatchScoreBetween(user.id(), target.id()))
         .thenReturn(Optional.of(10.0));
 
     var result = assertDoesNotThrow(() -> {

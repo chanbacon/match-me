@@ -1,5 +1,6 @@
 package kood.matchme.backend.infrastructure.web.resource.recommendation;
 
 public record RecommendationResponse(
-    String userId) {
+    String userId,
+    Double score) {
 }

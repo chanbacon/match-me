@@ -1,5 +1,6 @@
 package kood.matchme.backend.application.port.out;
 
+import java.util.List;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.User;
@@ -15,4 +16,9 @@ public interface UserDataRepositoryPort<T> {
    * Creates a new user data entry
    */
   void save(T data);
+
+  /**
+   * Creates a new user data entries
+   */
+  void saveAll(List<T> data);
 }

@@ -26,7 +26,7 @@ export type BioData = {
   talkativeLevel: number;
   latitude: number;
   longitude: number;
-  cities: string[];
+  frequentDestinations: string[];
 };
 
 export type CreateBioRequest = {
@@ -37,7 +37,7 @@ export type CreateBioRequest = {
   talkativeLevel: number;
   latitude: number;
   longitude: number;
-  cities: string[];
+  frequentDestinations: string[];
 };
 
 export type UpdateBioRequest = Partial<CreateBioRequest>;
