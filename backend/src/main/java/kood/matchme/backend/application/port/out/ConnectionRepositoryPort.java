@@ -14,6 +14,11 @@ public interface ConnectionRepositoryPort {
   void save(Connection connection);
 
   /**
+   * Creates new connection entries
+   */
+  void saveAll(List<Connection> connections);
+
+  /**
    * Finds all connections in which user with given id is either initiator or
    * receiver
    */

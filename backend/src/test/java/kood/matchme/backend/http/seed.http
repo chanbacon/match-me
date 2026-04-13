@@ -1,7 +1,7 @@
 @api = http://localhost:8080/api
 
 # @name seed
-POST {{api}}/seed?amount=1000
+GET {{api}}/seed?amount=100
 ###
 
 @email = {{seed.response.body.$[0].email}}
@@ -23,12 +23,11 @@ GET {{api}}/me
 Authorization: Bearer {{access_token}}
 ###
 
-GET {{api}}/profilePicture
+GET {{api}}/recommendations
 Authorization: Bearer {{access_token}}
 ###
 
-GET {{api}}/recommendations
-Authorization: Bearer {{access_token}}
+GET {{api}}/seed/connections
 ###
 
 DELETE {{api}}/seed
