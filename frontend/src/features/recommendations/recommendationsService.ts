@@ -7,13 +7,13 @@ export type RecommendationUser = {
 };
 
 type RecommendationResponse = {
-  id: string;
+  userId: string;
 };
 
 type UserGet = {
   id: string;
   name?: string | null;
-  profilePictureUrl?: string | null;
+  profilePictureUri?: string | null;
 };
 
 function getRecommendationsUrl(): string {
@@ -26,7 +26,9 @@ export async function getUserById(userId: string): Promise<RecommendationUser> {
   return {
     id: res.data.id,
     name: res.data.name ?? "Unknown user",
-    profilePictureUrl: res.data.profilePictureUrl ?? null,
+    profilePictureUrl: res.data.profilePictureUri
+      ? `http://localhost:8080/api/images/${res.data.profilePictureUri}`
+      : null,
   };
 }
 
@@ -36,7 +38,9 @@ export async function getRecommendations(): Promise<RecommendationUser[]> {
   );
 
   const uniqueIds = Array.from(
-    new Set(res.data.map((recommendation) => recommendation.id).filter(Boolean))
+    new Set(
+      res.data.map((recommendation) => recommendation.userId).filter(Boolean)
+    )
   );
 
   const users = await Promise.all(
