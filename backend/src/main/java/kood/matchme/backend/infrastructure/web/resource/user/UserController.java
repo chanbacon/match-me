@@ -26,6 +26,7 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.view.UserView.UserDetailsView;
 import kood.matchme.backend.infrastructure.mapper.domain.UserMapper;
 import kood.matchme.backend.infrastructure.web.exception.InvalidPropertyValue;
+import kood.matchme.backend.infrastructure.web.resource.Auth;
 
 @RestController
 @RequestMapping("/api/users")
@@ -45,7 +46,8 @@ public class UserController {
   @GetMapping("/{id}")
   public ResponseEntity<UserResponse> get(
       @PathVariable String id) {
-    var user = userQueryService.byId(Id.of(id));
+    var callerId = Auth.getId();
+    var user = userQueryService.byId(callerId, Id.of(id));
     var dto = mapper.toDto(user);
     return ResponseEntity.ok(dto);
   }
@@ -56,6 +58,7 @@ public class UserController {
       @PathVariable String userId,
       @RequestParam("file") MultipartFile file) {
 
+    var callerId = Auth.getId();
     var contentType = file.getContentType();
     var type = Optional.ofNullable(contentType)
         .map(MediaType::parseMediaType);
@@ -71,7 +74,7 @@ public class UserController {
     var extension = parts.getLast();
 
     try {
-      var uri = profilePictureService.update(file.getInputStream(), name, extension);
+      var uri = profilePictureService.update(callerId, file.getInputStream(), name, extension);
       return ResponseEntity.ok(uri);
 
     } catch (IOException ex) {
@@ -84,7 +87,8 @@ public class UserController {
   public ResponseEntity<String> deletePicture(
       @PathVariable String userId) {
 
-    profilePictureService.delete();
+    var callerId = Auth.getId();
+    profilePictureService.delete(callerId);
     return ResponseEntity.noContent().build();
   }
 
@@ -94,7 +98,8 @@ public class UserController {
       @PathVariable String userId,
       HttpServletResponse response) throws IOException {
 
-    var user = userQueryService.byId(Id.of(userId));
+    var callerId = Auth.getId();
+    var user = userQueryService.byId(callerId, Id.of(userId));
     if (user instanceof UserDetailsView view) {
       response.sendRedirect("/api/images/" + view.profilePictureUri());
     } else {

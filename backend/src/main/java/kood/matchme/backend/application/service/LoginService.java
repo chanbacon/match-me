@@ -1,12 +1,13 @@
 package kood.matchme.backend.application.service;
 
+import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.auth.LoginUseCase;
 import kood.matchme.backend.application.port.out.AccountRepositoryPort;
 import kood.matchme.backend.application.port.out.auth.JwtPort;
 import kood.matchme.backend.application.port.out.auth.PasswordPort;
 import kood.matchme.backend.domain.exception.InvalidCredentials;
 import kood.matchme.backend.domain.model.valueobject.Email;
-import lombok.RequiredArgsConstructor;
 
 @DomainService
 @RequiredArgsConstructor

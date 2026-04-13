@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import { Client } from "@stomp/stompjs"
 
 type WebSocketContextType = {
-  clientRef: Client | null,
+  clientRef: React.RefObject<Client | null>,
   isConnected: boolean,
   onlineUsers: Set<string>
 }

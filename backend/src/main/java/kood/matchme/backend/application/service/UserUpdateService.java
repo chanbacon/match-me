@@ -2,23 +2,20 @@ package kood.matchme.backend.application.service;
 
 import kood.matchme.backend.application.port.in.user.UserUpdateUseCase;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.valueobject.Id;
 import lombok.RequiredArgsConstructor;
 
 @DomainService
 @RequiredArgsConstructor
 public class UserUpdateService implements UserUpdateUseCase {
 
-  private final AuthenticationPort authPort;
   private final UserRepositoryPort userRepository;
 
   @Override
-  public User update(User.Partial partialUser) {
-    var userId = authPort.getContext().id();
-    
-    var user = userRepository.findById(userId)
+  public User update(Id<User> callerId, User.Partial partialUser) {
+    var user = userRepository.findById(callerId)
         .orElseThrow(() -> new NotFound("User"));
 
     var updated = new User(
