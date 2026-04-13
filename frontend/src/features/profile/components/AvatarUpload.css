@@ -91,6 +91,12 @@
   gap: 12px;
 }
 
+.avatar-upload__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .avatar-upload__file-name {
   margin: 0;
   color: #475569;

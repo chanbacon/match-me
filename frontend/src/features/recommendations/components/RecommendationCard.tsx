@@ -11,11 +11,13 @@ import "./RecommendationCard.css";
 type Props = {
   recommendation: RecommendationUser;
   onConnect: (receiverId: string) => Promise<void>;
+  onDismiss: (userId: string) => void;
 };
 
 export default function RecommendationsCard({
   recommendation,
   onConnect,
+  onDismiss,
 }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
@@ -54,6 +56,15 @@ export default function RecommendationsCard({
         </div>
 
         <div className="recommendation-card__actions">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onDismiss(recommendation.id)}
+            disabled={isSubmitting}
+          >
+            Dismiss
+          </Button>
+
           <Button
             type="button"
             onClick={handleConnect}

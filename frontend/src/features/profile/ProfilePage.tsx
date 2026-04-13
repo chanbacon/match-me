@@ -22,6 +22,7 @@ import {
   createMyProfile,
   updateMyProfile,
   uploadMyAvatar,
+  deleteMyAvatar,
   getCities,
   type CityData,
 } from "./profileService";
@@ -56,6 +57,7 @@ export default function ProfilePage() {
   const avatarUrl = me?.profilePictureUri
     ? `http://localhost:8080/api/images/${me.profilePictureUri}`
     : null;
+  const hasCustomAvatar = !!me?.profilePictureUri && me.profilePictureUri !== "default.png";
 
   async function syncCurrentUser() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -182,6 +184,16 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleAvatarRemove() {
+    try {
+      await deleteMyAvatar();
+      await syncCurrentUser();
+    } catch (error) {
+      console.error("Failed to remove avatar", error);
+      throw error;
+    }
+  }
+
   if (isLoading) {
     return (
       <main className="profile-page">
@@ -207,7 +219,12 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-page__content">
-        <AvatarUpload avatarUrl={avatarUrl} onUpload={handleAvatarUpload} />
+        <AvatarUpload
+          avatarUrl={avatarUrl}
+          canRemove={hasCustomAvatar}
+          onUpload={handleAvatarUpload}
+          onRemove={handleAvatarRemove}
+        />
 
         <Card>
           {profile ? (

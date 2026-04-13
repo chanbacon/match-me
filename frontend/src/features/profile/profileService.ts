@@ -42,6 +42,11 @@ export async function uploadMyAvatar(file: File) {
   return res.data;
 }
 
+export async function deleteMyAvatar() {
+  const res = await apiClient.delete("/me/profilePicture");
+  return res.data;
+}
+
 // See endpoint vajab backendi järgi veel kinnitamist
 export async function getCities(): Promise<CityData[]> {
   const res = await apiClient.get<CityData[]>("/cities");

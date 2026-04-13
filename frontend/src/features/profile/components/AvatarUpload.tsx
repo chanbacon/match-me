@@ -5,15 +5,20 @@ import "./AvatarUpload.css";
 
 type AvatarUploadProps = {
   avatarUrl?: string | null;
+  canRemove?: boolean;
   onUpload?: (file: File) => Promise<void>;
+  onRemove?: () => Promise<void>;
 };
 
 export default function AvatarUpload({
   avatarUrl,
+  canRemove = false,
   onUpload,
+  onRemove,
 }: AvatarUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const previewUrl = useMemo(() => {
     if (!selectedFile) return avatarUrl ?? null;
@@ -46,6 +51,20 @@ export default function AvatarUpload({
       console.error("Failed to upload avatar", error);
     } finally {
       setIsUploading(false);
+    }
+  }
+
+  async function handleRemove() {
+    if (!avatarUrl || !onRemove) return;
+
+    try {
+      setIsRemoving(true);
+      await onRemove();
+      setSelectedFile(null);
+    } catch (error) {
+      console.error("Failed to remove avatar", error);
+    } finally {
+      setIsRemoving(false);
     }
   }
 
@@ -85,12 +104,36 @@ export default function AvatarUpload({
             <div className="avatar-upload__file-info">
               <p className="avatar-upload__file-name">{selectedFile.name}</p>
 
+              <div className="avatar-upload__actions">
+                <Button
+                  type="button"
+                  onClick={handleUpload}
+                  disabled={isUploading || isRemoving}
+                >
+                  {isUploading ? "Uploading..." : "Upload avatar"}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setSelectedFile(null)}
+                  disabled={isUploading || isRemoving}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {!selectedFile && canRemove && (
+            <div className="avatar-upload__actions">
               <Button
                 type="button"
-                onClick={handleUpload}
-                disabled={isUploading}
+                variant="secondary"
+                onClick={handleRemove}
+                disabled={isRemoving || isUploading}
               >
-                {isUploading ? "Uploading..." : "Upload avatar"}
+                {isRemoving ? "Removing..." : "Remove avatar"}
               </Button>
             </div>
           )}

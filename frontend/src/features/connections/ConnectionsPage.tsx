@@ -40,74 +40,10 @@ export default function ConnectionsPage() {
       const data = currentUserId
         ? await getConnectionCards(currentUserId)
         : [];
-
-      if (data.length === 0) {
-        setConnections([
-          {
-            id: "1",
-            initiatorId: "me",
-            receiverId: "2",
-            status: "Accepted",
-            initiatedAt: new Date().toISOString(),
-            acceptedAt: new Date().toISOString(),
-            rejectedAt: null,
-            otherUser: {
-              id: "2",
-              name: "Kairit",
-              profilePictureUrl: null,
-            },
-          },
-          {
-            id: "2",
-            initiatorId: "me",
-            receiverId: "3",
-            status: "Accepted",
-            initiatedAt: new Date().toISOString(),
-            acceptedAt: new Date().toISOString(),
-            rejectedAt: null,
-            otherUser: {
-              id: "3",
-              name: "Markus",
-              profilePictureUrl: null,
-            },
-          },
-        ]);
-      } else {
-        setConnections(data);
-      }
+      setConnections(data);
     } catch (err) {
       console.error(err);
-
-      setConnections([
-        {
-          id: "1",
-          initiatorId: "me",
-          receiverId: "2",
-          status: "Accepted",
-          initiatedAt: new Date().toISOString(),
-          acceptedAt: new Date().toISOString(),
-          rejectedAt: null,
-          otherUser: {
-            id: "2",
-            name: "Kairit",
-            profilePictureUrl: null,
-          },
-        },
-        {
-          id: "2",
-          initiatorId: "me",
-          receiverId: "3",
-          status: "Accepted",
-          initiatedAt: new Date().toISOString(),
-          acceptedAt: new Date().toISOString(),
-          rejectedAt: null,
-          otherUser: {
-            id: "3",
-            name: "Markus",
-            profilePictureUrl: null,
-          },
-        },
-      ]);
+      setConnections([]);
     } finally {
       setIsLoading(false);
     }

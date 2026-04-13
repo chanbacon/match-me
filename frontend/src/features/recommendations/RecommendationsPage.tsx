@@ -9,6 +9,23 @@ import {
 import Loader from "../../shared/ui/Loader";
 import "./RecommendationsPage.css";
 
+const DISMISSED_RECOMMENDATIONS_KEY = "dismissedRecommendationIds";
+
+function getDismissedRecommendationIds(): string[] {
+  try {
+    const stored = localStorage.getItem(DISMISSED_RECOMMENDATIONS_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDismissedRecommendationIds(ids: string[]) {
+  localStorage.setItem(DISMISSED_RECOMMENDATIONS_KEY, JSON.stringify(ids));
+}
+
 export default function RecommendationsPage() {
   const [recommendations, setRecommendations] = useState<RecommendationUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,26 +39,15 @@ export default function RecommendationsPage() {
       setIsLoading(true);
 
       const data = await getRecommendations();
+      const dismissedIds = new Set(getDismissedRecommendationIds());
+      const visibleRecommendations = data.filter(
+        (recommendation) => !dismissedIds.has(recommendation.id)
+      );
 
-      // kui backend tühi → fallback
-      if (data.length === 0) {
-        setRecommendations([
-          { id: "1", name: "Annabel", profilePictureUrl: null },
-          { id: "2", name: "Tauro", profilePictureUrl: null },
-          { id: "3", name: "Mirjam", profilePictureUrl: null },
-        ]);
-      } else {
-        setRecommendations(data);
-      }
+      setRecommendations(visibleRecommendations);
     } catch (err) {
       console.error(err);
-
-      // fallback kui backend error
-      setRecommendations([
-        { id: "1", name: "Annabel", profilePictureUrl: null },
-        { id: "2", name: "Tauro", profilePictureUrl: null },
-        { id: "3", name: "Mirjam", profilePictureUrl: null },
-      ]);
+      setRecommendations([]);
     } finally {
       setIsLoading(false);
     }
@@ -53,6 +59,16 @@ export default function RecommendationsPage() {
     } catch (err) {
       console.error(err);
     }
+  }
+
+  function handleDismiss(userId: string) {
+    const nextDismissedIds = Array.from(
+      new Set([...getDismissedRecommendationIds(), userId])
+    );
+    saveDismissedRecommendationIds(nextDismissedIds);
+    setRecommendations((prev) =>
+      prev.filter((recommendation) => recommendation.id !== userId)
+    );
   }
 
   if (isLoading) {
@@ -77,13 +93,20 @@ export default function RecommendationsPage() {
       </section>
 
       <section className="recommendations-page__grid">
-        {recommendations.map((recommendation) => (
-          <RecommendationsCard
-            key={recommendation.id}
-            recommendation={recommendation}
-            onConnect={handleConnect}
-          />
-        ))}
+        {recommendations.length === 0 ? (
+          <div className="recommendations-page__loading">
+            <p>No recommendations available right now.</p>
+          </div>
+        ) : (
+          recommendations.map((recommendation) => (
+            <RecommendationsCard
+              key={recommendation.id}
+              recommendation={recommendation}
+              onConnect={handleConnect}
+              onDismiss={handleDismiss}
+            />
+          ))
+        )}
       </section>
     </main>
   );
