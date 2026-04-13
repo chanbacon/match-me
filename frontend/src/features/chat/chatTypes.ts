@@ -1,18 +1,27 @@
 export type Chat = {
-    id: string,
-    otherUserId: string,
-    lastMessage: string,
-    lastMessageAt: string,
-    hasUnread: boolean
+  id: string,
+  otherUserId: string,
+  lastMessage: string,
+  lastMessageAt: string,
+  hasUnread: boolean
 }
 
 export type Message = {
-    id: string,
-    chatId: string,
-    senderId: string,
-    content: string,
-    createdAt: string,
-    status: "sending" | "sent" | "failed",
-    readAt?: string | null,
-    clientMessageId?: string
+  id: string,
+  chatId: string,
+  senderId: string,
+  content: string,
+  createdAt: string,
+  status: "sending" | "sent" | "failed",
+  readAt?: string | null,
+  clientMessageId?: string
+}
+
+export type IncomingMessage = {
+  id: string,
+  chatId: string,
+  senderId: string,
+  content: string,
+  createdAt: string,
+  clientMessageId?: string
 }

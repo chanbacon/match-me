@@ -58,7 +58,7 @@ export function WebSocketProvider({ children }: Props) {
   },[isConnected])
 
   return (
-    <WebSocketContext.Provider value={{ clientRef: clientRef.current, isConnected, onlineUsers}}>
+    <WebSocketContext.Provider value={{ clientRef, isConnected, onlineUsers}}>
       {children}
     </ WebSocketContext.Provider>
   )

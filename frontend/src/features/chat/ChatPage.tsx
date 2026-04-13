@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import type { Chat, Message } from "./chatTypes";
 import ChatList from "./components/ChatList";
 import ChatWindow from "./components/ChatWindow";
 import * as chatService from "./chatService";
 import { useWebSocket } from "../../app/providers/WebSocketContext";
+import { useMe } from "../../shared/hooks/useMe";
 
 export default function ChatPage() {
+  const { clientRef, isConnected, onlineUsers } = useWebSocket();
+  const { data: me } = useMe();
+  const timeoutRef = useRef<number | null>(null);
   const [ chats, setChats ] = useState<Chat[]>([]);
   const [ messages, setMessages ] = useState<Message[]>([]);
   const [ activeChatId, setActiveChatId ] = useState<string | null>(null);
   const [ error, setError ] = useState<string | null>(null);
-  const { clientRef, isConnected, onlineUsers } = useWebSocket();
-  
+  const [ isTyping, setIsTyping ] = useState(false);
+  const [ isOtherUserTyping, setIsOtherUserTyping ] = useState(false); 
+ 
   useEffect(() => {
     async function fetchChats() {
       try {
@@ -56,13 +61,10 @@ export default function ChatPage() {
   }, [activeChatId]);
 
   useEffect(() => {
-    if (!isConnected || !clientRef) return;
-    if (isConnected) {
-      console.log("connected to websocket");
-    }
-    const subscription = clientRef.subscribe("/user/queue/messages", (message) => {
+    if (!isConnected || !clientRef.current || !me) return;
+    console.log("connected to websocket");    
+    const messageSub = clientRef.current.subscribe("/user/queue/messages", (message) => {
       const incomingMessage = JSON.parse(message.body);
-
       if (incomingMessage.chatId === activeChatId) {
         setMessages(prev => {
           let updated = prev.map(message => {
@@ -96,10 +98,39 @@ export default function ChatPage() {
         })
       ))
     });
+
+    const typingSub = clientRef.current.subscribe("/user/queue/typing", (message) => {
+      const data = JSON.parse(message.body);
+      if (data.chatId !== activeChatId) return;
+      if (data.senderId === me.id) return;
+      setIsOtherUserTyping(data.isTyping);
+    })
+    
     return () => {
-      subscription.unsubscribe();
+      messageSub.unsubscribe();
+      typingSub.unsubscribe();
     };
-  }, [isConnected, activeChatId]);
+  }, [isConnected, activeChatId, me]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsOtherUserTyping(true);
+
+      setTimeout(() => {
+        setIsOtherUserTyping(false);
+      }, 2000);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [activeChatId]);
 
   async function handleSelectChat(chatId: string) {
     setActiveChatId(chatId);
@@ -123,26 +154,27 @@ export default function ChatPage() {
 
   async function handleSendMessage(content: string) {
     const chatId = activeChatId;
-    if (!chatId) return;
+    if (!chatId || !me) return;
     const now = new Date().toISOString();
     const clientMessageId = now;
-    const newMessage:Message = {
+    const newMessage: Message = {
       id: clientMessageId,
       chatId: chatId,
-      senderId: "me",
+      senderId: me.id,
       content: content,
       createdAt: now,
       status: "sending",
     }
     setMessages(prev => [...prev, newMessage]);
     try {
-      if (!clientRef || !isConnected) return;
-      clientRef.publish({
+      if (!clientRef.current || !isConnected) return;
+      clientRef.current.publish({
         destination: "/app/chat/send",
         body: JSON.stringify({
           chatId,
           content,
-          clientMessageId,
+          clientMessageId,  
+          senderId: me.id,
         }),
       });
     } catch (err) {
@@ -172,13 +204,14 @@ export default function ChatPage() {
       })
     )
     try {
-      if (!clientRef || !isConnected) return;
-      clientRef.publish({
+      if (!clientRef.current || !isConnected || !me) return;
+      clientRef.current.publish({
         destination: "/app/chat/send",
         body: JSON.stringify({
           chatId,
           content,
           clientMessageId,
+          senderId: me.id
         }),
       });
     } catch (err) {
@@ -193,6 +226,43 @@ export default function ChatPage() {
     } 
   }
 
+  function handleTyping() { 
+    const chatId = activeChatId;
+    if (!isTyping) { 
+      setIsTyping(true);
+      sendTyping(true);      
+    }
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => {
+      if (!chatId) return;
+      setIsTyping(false);
+      sendTyping(false);
+    }, 2000 )
+  }
+
+  function sendTyping(isTyping: boolean) {
+    if (!activeChatId || !clientRef.current || !isConnected || !me) return;
+    const chatId = activeChatId;  
+    try {
+      clientRef.current.publish({
+        destination: "/app/chat/typing",
+        body: JSON.stringify({
+          chatId,
+          senderId: me.id,
+          isTyping
+        })
+      })
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong");
+      }
+    }
+  }
+
   function sortChats(chats: Chat[]) {
     return [...chats].sort((a, b) => 
       new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
@@ -205,7 +275,7 @@ export default function ChatPage() {
         <ChatList chats={chats} activeChatId={activeChatId} onlineUsers={onlineUsers} onSelectChat={handleSelectChat}/>
       </div>
       <div className="chat-window">
-        <ChatWindow activeChatId={activeChatId} messages={messages} onSendMessage={handleSendMessage} onRetry={handleRetry}/>
+        <ChatWindow activeChatId={activeChatId} messages={messages} onSendMessage={handleSendMessage} onRetry={handleRetry} onTyping={handleTyping} isTyping={isOtherUserTyping}/>
       </div>
     </div>
   )
