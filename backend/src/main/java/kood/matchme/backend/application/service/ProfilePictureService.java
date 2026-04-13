@@ -10,33 +10,31 @@ import lombok.extern.slf4j.Slf4j;
 import kood.matchme.backend.application.port.in.user.UpdateProfilePictureUseCase;
 import kood.matchme.backend.application.port.out.ImageRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.port.out.auth.RegisterPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.valueobject.Id;
 
 @Slf4j
 @DomainService
 @RequiredArgsConstructor
 public class ProfilePictureService implements UpdateProfilePictureUseCase {
 
-  private final AuthenticationPort authPort;
   private final ImageRepositoryPort imageRepository;
   private final UserRepositoryPort userRepository;
   private final UserUpdateService userUpdateService;
   private final RegisterPort registerService;
 
   @Override
-  public URI update(InputStream stream, String filename, String extension) {
-    var userId = authPort.getContext().id();
-    var user = userRepository.findById(userId)
+  public URI update(Id<User> callerId, InputStream stream, String filename, String extension) {
+    var user = userRepository.findById(callerId)
         .orElseThrow(() -> new NotFound("User"));
 
     var newUri = imageRepository.store(stream, filename, extension);
     var oldUri = user.profilePictureUri();
     var defaultUri = registerService.defaultPictureUri();
 
-    userUpdateService.update(new User.Partial(Optional.empty(), Optional.of(newUri)));
+    userUpdateService.update(callerId, new User.Partial(Optional.empty(), Optional.of(newUri)));
 
     // delete old picture from disk
     if (!oldUri.equals(defaultUri)) {
@@ -51,9 +49,8 @@ public class ProfilePictureService implements UpdateProfilePictureUseCase {
   }
 
   @Override
-  public void delete() {
-    var userId = authPort.getContext().id();
-    var user = userRepository.findById(userId)
+  public void delete(Id<User> callerId) {
+    var user = userRepository.findById(callerId)
         .orElseThrow(() -> new NotFound("User"));
 
     var uri = user.profilePictureUri();
@@ -67,7 +64,7 @@ public class ProfilePictureService implements UpdateProfilePictureUseCase {
       }
     }
 
-    userUpdateService.update(new User.Partial(Optional.empty(), Optional.of(defaultPictureUri)));
+    userUpdateService.update(callerId, new User.Partial(Optional.empty(), Optional.of(defaultPictureUri)));
   }
 
 }

@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.userdata.BioUseCase;
 import kood.matchme.backend.infrastructure.mapper.domain.BioMapper;
+import kood.matchme.backend.infrastructure.web.resource.Auth;
 import kood.matchme.backend.infrastructure.web.resource.Full;
 
 @RestController
@@ -29,8 +31,10 @@ public class UserBioController {
   private final BioMapper mapper;
 
   @GetMapping
-  public ResponseEntity<BioResponse> get(@PathVariable String userId) {
-    var bio = bioService.get();
+  public ResponseEntity<BioResponse> get(
+      @PathVariable String userId) {
+    var callerId = Auth.getId();
+    var bio = bioService.get(callerId);
     var dto = mapper.toDto(bio);
     return ResponseEntity.ok(dto);
   }
@@ -39,8 +43,9 @@ public class UserBioController {
   public ResponseEntity<BioResponse> post(
       @PathVariable String userId,
       @Validated(Full.class) @RequestBody BioRequest request) {
+    var callerId = Auth.getId();
     var update = mapper.toNew(request);
-    var updated = bioService.create(update);
+    var updated = bioService.create(callerId, update);
     var dto = mapper.toDto(updated);
     var uri = URI.create("/api/users/" + userId + "/bio/" + dto.id());
     return ResponseEntity.created(uri).body(dto);
@@ -50,8 +55,9 @@ public class UserBioController {
   public ResponseEntity<BioResponse> put(
       @PathVariable String userId,
       @Validated(Full.class) @RequestBody BioRequest request) {
+    var callerId = Auth.getId();
     var update = mapper.toNew(request);
-    var updated = bioService.replace(update);
+    var updated = bioService.replace(callerId, update);
     var dto = mapper.toDto(updated);
     return ResponseEntity.ok(dto);
   }
@@ -60,8 +66,9 @@ public class UserBioController {
   public ResponseEntity<BioResponse> patch(
       @PathVariable String userId,
       @Validated @RequestBody BioRequest request) {
+    var callerId = Auth.getId();
     var update = mapper.toPartial(request);
-    var updated = bioService.update(update);
+    var updated = bioService.update(callerId, update);
     var dto = mapper.toDto(updated);
     return ResponseEntity.ok(dto);
   }

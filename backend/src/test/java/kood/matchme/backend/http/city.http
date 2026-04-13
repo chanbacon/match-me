@@ -1,6 +1,16 @@
 @api = http://localhost:8080/api
 
-@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI2ZTQxM2NkOC04ZjkyLTQ4ZTUtYmQ4Ny0yZTFhZThiODFhYzMiLCJpYXQiOjE3NzQzMDA5NzYsImV4cCI6MTc3NDMwNDU3Nn0.zA-TRgnG_R9nUsgEqtsW8dyqkE13FM0EYauylYtZEUXVmsMOeK9pFC4p_2Oe0F3R97fnGnBKe-nHMGbQX7TDLg
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "foo@test.com",
+  "password": "foo_password"
+}
+###
+
+@jwt = {{login.response.body.accessToken}}
 
 POST {{api}}/cities
 Authorization: Bearer {{jwt}}

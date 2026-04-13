@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import kood.matchme.backend.application.port.in.recommendation.RecommendationQueryUseCase;
 import kood.matchme.backend.application.port.out.UserDataRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Bio;
 import kood.matchme.backend.domain.model.Preference;
@@ -23,7 +22,6 @@ import kood.matchme.backend.domain.model.valueobject.TalkativeLevel;
 @RequiredArgsConstructor
 public class RecommendationService implements RecommendationQueryUseCase {
 
-  private final AuthenticationPort authPort;
   private final UserRepositoryPort userRepository;
   private final UserDataRepositoryPort<Preference> preferenceRepository;
   private final UserDataRepositoryPort<Bio> bioRepository;
@@ -35,8 +33,7 @@ public class RecommendationService implements RecommendationQueryUseCase {
   private final double DESTINATIONS_WEIGHT = 2;
 
   @Override
-  public List<MatchResult> get() {
-    var userId = authPort.getContext().id();
+  public List<MatchResult> get(Id<User> userId) {
     var userIds = userRepository.findAllIds();
 
     var scores = userIds.parallelStream()
