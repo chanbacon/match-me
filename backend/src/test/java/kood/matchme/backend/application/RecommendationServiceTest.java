@@ -16,9 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import kood.matchme.backend.TestFixtures;
 import kood.matchme.backend.application.port.out.UserDataRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.service.RecommendationService;
-import kood.matchme.backend.domain.model.AuthContext;
 import kood.matchme.backend.domain.model.Bio;
 import kood.matchme.backend.domain.model.City;
 import kood.matchme.backend.domain.model.Preference;
@@ -35,8 +33,6 @@ import kood.matchme.backend.domain.model.valueobject.TalkativeLevel;
 public class RecommendationServiceTest {
 
   @Mock
-  AuthenticationPort authPort;
-  @Mock
   UserRepositoryPort userRepo;
   @Mock(name = "bioRepository")
   UserDataRepositoryPort<Bio> bioRepository;
@@ -47,7 +43,7 @@ public class RecommendationServiceTest {
 
   @BeforeEach
   void setUp() {
-    service = new RecommendationService(authPort, userRepo, preferenceRepository, bioRepository);
+    service = new RecommendationService(userRepo, preferenceRepository, bioRepository);
   }
 
   @Test
@@ -133,9 +129,6 @@ public class RecommendationServiceTest {
             cities.get(17)),
         awful.id());
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(user.id()));
-
     when(userRepo.findAllIds())
         .thenReturn(List.of(user.id(), perfect.id(), almostPerfect.id(), average.id(), awful.id()));
     when(preferenceRepository.findByUserId(user.id()))
@@ -152,7 +145,7 @@ public class RecommendationServiceTest {
     when(bioRepository.findByUserId(awful.id()))
         .thenReturn(Optional.of(awfulBio));
 
-    var recommendations = service.get();
+    var recommendations = service.get(user.id());
 
     assertEquals(false, recommendations.parallelStream().anyMatch(m -> m.userId().equals(user.id())));
     assertEquals(false, recommendations.parallelStream().anyMatch(m -> m.userId().equals(awful.id())));
