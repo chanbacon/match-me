@@ -10,7 +10,12 @@ Content-Type: application/json
 }
 ###
 
-@jwt = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiI3OTA3NWJhMy1iN2EzLTRhOWQtOTFiNy0xZTkwMGEyZDVkODciLCJpYXQiOjE3NzQ4OTA2MTEsImV4cCI6MTc3NDg5NDIxMX0.SvsjzQMlxiTaxjw1WR1O8UjVpHT24baWkz80qzJtZe8fjNI8reqqzWPUemXERSJ-cCOQFtLMdQ9NC3paGotSUQ
+@jwt = {{login.response.body.accessToken}}
+
+# @name recommendations
+GET {{api}}/recommendations
+Authorization: Bearer {{jwt}}
+###
 
 POST {{api}}/me/chats
 Authorization: Bearer {{jwt}}
