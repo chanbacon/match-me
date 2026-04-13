@@ -10,6 +10,7 @@ import Loader from "../../shared/ui/Loader";
 import "./RecommendationsPage.css";
 
 const DISMISSED_RECOMMENDATIONS_KEY = "dismissedRecommendationIds";
+const SENT_REQUEST_RECOMMENDATIONS_KEY = "sentRequestRecommendationIds";
 
 function getDismissedRecommendationIds(): string[] {
   try {
@@ -26,6 +27,23 @@ function saveDismissedRecommendationIds(ids: string[]) {
   localStorage.setItem(DISMISSED_RECOMMENDATIONS_KEY, JSON.stringify(ids));
 }
 
+function getSentRequestRecommendationIds(): string[] {
+  try {
+    const stored = localStorage.getItem(SENT_REQUEST_RECOMMENDATIONS_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSentRequestRecommendationIds(ids: string[]) {
+  localStorage.setItem(SENT_REQUEST_RECOMMENDATIONS_KEY, JSON.stringify(ids));
+}
+
 export default function RecommendationsPage() {
   const [recommendations, setRecommendations] = useState<RecommendationUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,8 +58,11 @@ export default function RecommendationsPage() {
 
       const data = await getRecommendations();
       const dismissedIds = new Set(getDismissedRecommendationIds());
+      const sentRequestIds = new Set(getSentRequestRecommendationIds());
       const visibleRecommendations = data.filter(
-        (recommendation) => !dismissedIds.has(recommendation.id)
+        (recommendation) =>
+          !dismissedIds.has(recommendation.id)
+          && !sentRequestIds.has(recommendation.id)
       );
 
       setRecommendations(visibleRecommendations);
@@ -56,6 +77,13 @@ export default function RecommendationsPage() {
   async function handleConnect(receiverId: string) {
     try {
       await sendConnectionRequest(receiverId);
+      const nextSentRequestIds = Array.from(
+        new Set([...getSentRequestRecommendationIds(), receiverId])
+      );
+      saveSentRequestRecommendationIds(nextSentRequestIds);
+      setRecommendations((prev) =>
+        prev.filter((recommendation) => recommendation.id !== receiverId)
+      );
     } catch (err) {
       console.error(err);
     }

@@ -40,7 +40,9 @@ export default function ConnectionsPage() {
       const data = currentUserId
         ? await getConnectionCards(currentUserId)
         : [];
-      setConnections(data);
+      setConnections(
+        data.filter((connection) => connection.status === "Accepted")
+      );
     } catch (err) {
       console.error(err);
       setConnections([]);
