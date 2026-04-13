@@ -34,10 +34,14 @@ import type {
 } from "../../shared/types/preference";
 
 import { useMe } from "../../shared/hooks/useMe";
-import Button from "../../shared/ui/Button";
 import Card from "../../shared/ui/Card";
 import Loader from "../../shared/ui/Loader";
 import "./ProfilePage.css";
+
+const EMPTY_PROFILE: ProfileData = {
+  id: "",
+  aboutMe: "",
+};
 
 export default function ProfilePage() {
   const queryClient = useQueryClient();
@@ -218,20 +222,11 @@ export default function ProfilePage() {
               </p>
             </div>
           ) : (
-            <div className="profile-page__empty">
-              <p className="profile-page__empty-label">Profile setup</p>
-              <h2 className="profile-page__empty-title">Create your profile</h2>
-              <p className="profile-page__empty-description">
-                Start by creating an empty profile and then fill in your
-                details.
-              </p>
-              <Button
-                type="button"
-                onClick={() => handleProfileSave({ aboutMe: "" })}
-              >
-                Initialize empty profile
-              </Button>
-            </div>
+            <ProfileForm
+              profile={EMPTY_PROFILE}
+              onSave={handleProfileSave}
+              isNew
+            />
           )}
         </Card>
 
