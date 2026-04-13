@@ -12,7 +12,7 @@ public interface RecommendationQueryUseCase {
    * Returns list of recommended user ids for authenticated user. The order is
    * descending, starting from the best match to the worst.
    */
-  List<MatchResult> get();
+  List<MatchResult> get(Id<User> userId);
 
   /**
    * Returns matching score between 2 users.
