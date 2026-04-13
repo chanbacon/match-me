@@ -13,3 +13,6 @@ spring:
       enabled: true
       file: ./compose.yaml
       lifecycle-management: start-and-stop
+
+cors:
+  allowed-origins: http://localhost:5173
