@@ -10,8 +10,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import lombok.RequiredArgsConstructor;
@@ -21,7 +19,6 @@ import kood.matchme.backend.domain.exception.NotFound;
 
 @RestController
 @RequestMapping("/api/images")
-@PreAuthorize("isAuthenticated()")
 @RequiredArgsConstructor
 public class ImageController {
 
@@ -30,8 +27,7 @@ public class ImageController {
 
   @GetMapping("/{filename}")
   public ResponseEntity<Resource> get(
-      @PathVariable String filename,
-      Authentication auth) throws IOException {
+      @PathVariable String filename) throws IOException {
 
     var baseDir = Path.of("images").toAbsolutePath();
     var path = baseDir.resolve(filename).normalize();

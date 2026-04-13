@@ -1,7 +1,10 @@
 package kood.matchme.backend.application.port.in.connection;
 
 import kood.matchme.backend.domain.exception.AlreadyExists;
+import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Connection;
+import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.valueobject.Id;
 
 public interface FriendsRequestUseCase {
   /**
@@ -11,5 +14,5 @@ public interface FriendsRequestUseCase {
    *                       not exist
    * @throws AlreadyExists if connection between two users already exists
    */
-  Connection create(Connection.New newConnection);
+  Connection create(Id<User> callerId, Connection.New newConnection);
 }

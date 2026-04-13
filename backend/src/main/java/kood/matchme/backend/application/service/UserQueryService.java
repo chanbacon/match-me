@@ -1,10 +1,10 @@
 package kood.matchme.backend.application.service;
 
 import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.user.UserQueryUseCase;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.*;
 import kood.matchme.backend.domain.model.enums.ConnectionStatus;
@@ -16,15 +16,12 @@ import kood.matchme.backend.domain.model.view.UserView.*;
 @RequiredArgsConstructor
 public class UserQueryService implements UserQueryUseCase {
 
-  private final AuthenticationPort authService;
   private final UserRepositoryPort userRepository;
   private final ConnectionRepositoryPort connectionRepository;
   private final RecommendationService recommendationService;
 
   @Override
-  public UserView byId(Id<User> userId) {
-    var callerId = authService.getContext().id();
-
+  public UserView byId(Id<User> callerId, Id<User> userId) {
     var user = userRepository.findById(userId)
         .orElseThrow(() -> new NotFound("User"));
 

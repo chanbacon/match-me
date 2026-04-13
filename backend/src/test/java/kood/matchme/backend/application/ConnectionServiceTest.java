@@ -14,11 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import kood.matchme.backend.TestFixtures;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.service.ConnectionService;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
-import kood.matchme.backend.domain.model.AuthContext;
 import kood.matchme.backend.domain.model.Connection;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.enums.ConnectionStatus;
@@ -27,8 +25,6 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 @ExtendWith(MockitoExtension.class)
 public class ConnectionServiceTest {
 
-  @Mock
-  AuthenticationPort authPort;
   @Mock
   ConnectionRepositoryPort connectionRepo;
   @Mock
@@ -43,13 +39,11 @@ public class ConnectionServiceTest {
     var second = TestFixtures.user("Second");
     var newConnection = new Connection.New(second.id());
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(userRepo.findById(second.id()))
         .thenReturn(Optional.of(second));
 
     var connection = assertDoesNotThrow(() -> {
-      return service.create(newConnection);
+      return service.create(first.id(), newConnection);
     });
 
     assertEquals(first.id(), connection.initiatorId());
@@ -66,15 +60,13 @@ public class ConnectionServiceTest {
     var newConnection = new Connection.New(second.id());
     var existingConnection = TestFixtures.connection(first.id(), second.id(), ConnectionStatus.Pending);
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(userRepo.findById(second.id()))
         .thenReturn(Optional.of(second));
     when(connectionRepo.findByInitiatorAndReceiver(first.id(), second.id()))
         .thenReturn(Optional.of(existingConnection));
 
     assertThrows(AlreadyExists.class, () -> {
-      service.create(newConnection);
+      service.create(first.id(), newConnection);
     });
   }
 
@@ -84,13 +76,11 @@ public class ConnectionServiceTest {
     var secondId = Id.<User>random();
     var newConnection = new Connection.New(secondId);
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(userRepo.findById(secondId))
         .thenReturn(Optional.empty());
 
     assertThrows(NotFound.class, () -> {
-      service.create(newConnection);
+      service.create(first.id(), newConnection);
     });
   }
 
@@ -100,13 +90,11 @@ public class ConnectionServiceTest {
     var connection = TestFixtures.connection(first.id(), Id.random(),
         ConnectionStatus.Accepted);
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(connectionRepo.findById(connection.id()))
         .thenReturn(Optional.of(connection));
 
     var result = assertDoesNotThrow(() -> {
-      return service.byId(connection.id());
+      return service.byId(first.id(), connection.id());
     });
 
     assertEquals(true, result.isPresent());
@@ -120,13 +108,11 @@ public class ConnectionServiceTest {
     var connection = TestFixtures.connection(Id.random(), first.id(),
         ConnectionStatus.Accepted);
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(connectionRepo.findById(connection.id()))
         .thenReturn(Optional.of(connection));
 
     var result = assertDoesNotThrow(() -> {
-      return service.byId(connection.id());
+      return service.byId(first.id(), connection.id());
     });
 
     assertEquals(true, result.isPresent());
@@ -140,13 +126,11 @@ public class ConnectionServiceTest {
 
     var connection = TestFixtures.connection(Id.random(), Id.random(), ConnectionStatus.Pending);
 
-    when(authPort.getContext())
-        .thenReturn(new AuthContext(first.id()));
     when(connectionRepo.findById(connection.id()))
         .thenReturn(Optional.of(connection));
 
     var result = assertDoesNotThrow(() -> {
-      return service.byId(connection.id());
+      return service.byId(first.id(), connection.id());
     });
 
     assertEquals(true, result.isEmpty());

@@ -9,17 +9,17 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 
 public interface FriendsQueryUseCase {
   /**
-   * Returns all connections of authenticated user
+   * Returns all connections of user with given id
    */
-  List<Connection> all();
+  List<Connection> all(Id<User> userId);
 
   /**
    * Finds connection by its id
    * 
-   * @return nothing if authenticated user does not
+   * @return nothing if caller does not
    *         participate in this connection
    */
-  Optional<Connection> byId(Id<Connection> id);
+  Optional<Connection> byId(Id<User> callerId, Id<Connection> id);
 
   /**
    * Finds a connection between two users with given ids
@@ -27,5 +27,5 @@ public interface FriendsQueryUseCase {
    * @throws AccessDenied if authenticated user id is not one
    *                      of provided ids
    */
-  Optional<Connection> between(Id<User> firstId, Id<User> secondId);
+  Optional<Connection> between(Id<User> callerId, Id<User> otherId);
 }
