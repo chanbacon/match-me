@@ -1,0 +1,105 @@
+.avatar-upload {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  display: grid;
+  gap: 20px;
+}
+
+.avatar-upload__header {
+  display: grid;
+  gap: 8px;
+}
+
+.avatar-upload__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 0.04em;
+}
+
+.avatar-upload__title {
+  margin: 0;
+  font-size: 24px;
+  color: #111827;
+}
+
+.avatar-upload__description {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.avatar-upload__content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+
+.avatar-upload__preview {
+  flex-shrink: 0;
+}
+
+.avatar-upload__placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.avatar-upload__controls {
+  display: grid;
+  gap: 14px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.avatar-upload__file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #111827;
+  transition: 0.2s;
+}
+
+.avatar-upload__file-label:hover {
+  background: #f8fafc;
+}
+
+.avatar-upload__input {
+  display: none;
+}
+
+.avatar-upload__file-info {
+  display: grid;
+  gap: 12px;
+}
+
+.avatar-upload__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.avatar-upload__file-name {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  word-break: break-word;
+}

@@ -1,5 +1,12 @@
+import "./ConnectionCard.css";
 import { useState } from "react";
 import type { ConnectionCardData } from "../connectionsService";
+
+import Avatar from "../../../shared/ui/Avatar";
+import Badge from "../../../shared/ui/Badge";
+import Button from "../../../shared/ui/Button";
+import Card from "../../../shared/ui/Card";
+import "./ConnectionCard.css";
 
 type Props = {
   connection: ConnectionCardData;
@@ -9,8 +16,6 @@ type Props = {
   onDisconnect?: (connectionId: string) => Promise<void>;
 };
 
-const DEFAULT_IMAGE = "/images/default.jpg";
-
 export default function ConnectionCard({
   connection,
   currentUserId,
@@ -18,14 +23,24 @@ export default function ConnectionCard({
   onReject,
   onDisconnect,
 }: Props) {
-  const [imageSrc, setImageSrc] = useState(
-    connection.otherUser.profilePictureUrl || DEFAULT_IMAGE
-  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isReceiver = connection.receiverId === currentUserId;
   const showActions = connection.status === "Pending" && isReceiver;
+
+  function getStatusVariant(status: ConnectionCardData["status"]) {
+    switch (status) {
+      case "Accepted":
+        return "success";
+      case "Pending":
+        return "warning";
+      case "Rejected":
+      case "Disconnected":
+      default:
+        return "secondary";
+    }
+  }
 
   async function handleAction(
     action?: (connectionId: string) => Promise<void>
@@ -60,67 +75,70 @@ export default function ConnectionCard({
   }
 
   return (
-    <article
-      style={{
-        border: "1px solid #ddd",
-        borderRadius: 12,
-        padding: 16,
-        display: "flex",
-        gap: 16,
-        alignItems: "center",
-      }}
-    >
-      <img
-        src={imageSrc}
-        alt={connection.otherUser.name}
-        onError={() => setImageSrc(DEFAULT_IMAGE)}
-        style={{
-          width: 72,
-          height: 72,
-          objectFit: "cover",
-          borderRadius: "50%",
-          flexShrink: 0,
-        }}
-      />
+    <Card>
+      <article className="connection-card">
+        <div className="connection-card__main">
+          <div className="connection-card__top">
+            <Avatar
+              src={connection.otherUser.profilePictureUrl}
+              alt={connection.otherUser.name}
+              size={72}
+            />
 
-      <div style={{ flex: 1 }}>
-        <h3 style={{ margin: 0 }}>{connection.otherUser.name}</h3>
-        <p style={{ margin: "8px 0 0" }}>Status: {connection.status}</p>
-      </div>
+            <div className="connection-card__info">
+              <h3 className="connection-card__name">
+                {connection.otherUser.name}
+              </h3>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {showActions && (
-          <>
-            <button
-              type="button"
-              onClick={() => handleAction(onAccept)}
-              disabled={isSubmitting}
-            >
-              Accept
-            </button>
+              <div className="connection-card__meta">
+                <Badge variant={getStatusVariant(connection.status)}>
+                  {connection.status}
+                </Badge>
+              </div>
+            </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={() => handleAction(onReject)}
-              disabled={isSubmitting}
-            >
-              Reject
-            </button>
-          </>
+          <div className="connection-card__actions">
+            {showActions && (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => handleAction(onAccept)}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Processing..." : "Accept"}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => handleAction(onReject)}
+                  disabled={isSubmitting}
+                >
+                  Reject
+                </Button>
+              </>
+            )}
+
+            {!showActions && onDisconnect && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleDisconnect}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Processing..." : "Disconnect"}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {error && (
+          <p className="connection-card__error" role="alert">
+            {error}
+          </p>
         )}
-
-        {!showActions && onDisconnect && (
-          <button
-            type="button"
-            onClick={handleDisconnect}
-            disabled={isSubmitting}
-          >
-            Disconnect
-          </button>
-        )}
-      </div>
-
-      {error && <p role="alert">{error}</p>}
-    </article>
+      </article>
+    </Card>
   );
 }

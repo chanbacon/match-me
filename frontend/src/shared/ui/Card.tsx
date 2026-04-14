@@ -1,3 +1,5 @@
+import "./Card.css";
+
 type Props = {
   children: React.ReactNode;
 };

@@ -31,11 +31,11 @@ export type ConnectionCardData = ConnectionData & {
 };
 
 function getConnectionsUrl(): string {
-  return "/api/connections";
+  return "/connections"; // ✅ FIX
 }
 
 export async function getUserById(userId: string) {
-  const res = await apiClient.get<UserGet>(`/api/users/${userId}`);
+  const res = await apiClient.get<UserGet>(`/users/${userId}`); // ✅ FIX
 
   return {
     id: res.data.id,

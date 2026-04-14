@@ -1,0 +1,70 @@
+.connection-card {
+  display: grid;
+  gap: 16px;
+}
+
+.connection-card__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.connection-card__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 240px;
+}
+
+.connection-card__info {
+  display: grid;
+  gap: 8px;
+}
+
+.connection-card__name {
+  margin: 0;
+  font-size: 20px;
+  color: #111827;
+}
+
+.connection-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.connection-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.connection-card__error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .connection-card__main {
+    align-items: flex-start;
+  }
+
+  .connection-card__actions {
+    width: 100%;
+  }
+
+  .connection-card {
+  transition: all 0.2s ease;
+}
+
+.connection-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+}

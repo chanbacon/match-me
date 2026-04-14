@@ -1,0 +1,273 @@
+.bio-form {
+  display: grid;
+  gap: 28px;
+}
+
+.bio-form__header {
+  display: grid;
+  gap: 8px;
+}
+
+.bio-form__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 0.04em;
+}
+
+.bio-form__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+  color: #111827;
+}
+
+.bio-form__description {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.7;
+  font-size: 15px;
+  max-width: 700px;
+}
+
+.bio-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bio-form__field {
+  display: grid;
+  gap: 8px;
+}
+
+.bio-form__field--full {
+  grid-column: 1 / -1;
+}
+
+.bio-form__field--grow {
+  flex: 1;
+}
+
+.bio-form__label {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.bio-form__label--hidden {
+  visibility: hidden;
+}
+
+.bio-form__input,
+.bio-form__select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.bio-form__input:focus,
+.bio-form__select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.bio-form__select--multi {
+  min-height: 130px;
+  padding: 10px;
+}
+
+.bio-form__hint {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bio-form__choice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bio-form__choice {
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  font: inherit;
+  font-weight: 700;
+}
+
+.bio-form__choice:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.bio-form__choice--active {
+  border-color: #60a5fa;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.bio-form__section {
+  display: grid;
+  gap: 18px;
+  padding-top: 4px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.bio-form__section-header {
+  display: grid;
+  gap: 6px;
+}
+
+.bio-form__section-title {
+  margin: 0;
+  font-size: 22px;
+  color: #111827;
+}
+
+.bio-form__section-description {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.bio-form__location-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end; /* see on tähtis */
+}
+
+.bio-form__location-action {
+  display: grid;
+  gap: 8px;
+}
+
+.bio-form__coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bio-form__coordinate-card {
+  background: #f8fbff;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.bio-form__coordinate-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.bio-form__coordinate-value {
+  font-size: 18px;
+  color: #111827;
+  word-break: break-word;
+}
+
+.bio-form__map-card {
+  overflow: hidden;
+  border: 1px solid #dbe5f0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.bio-form__map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.bio-form__map-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.bio-form__map-title {
+  color: #111827;
+  font-size: 16px;
+}
+
+.bio-form__map-caption {
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bio-form__map-frame {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 0;
+}
+
+.bio-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bio-form__message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bio-form__message--success {
+  color: #15803d;
+}
+
+.bio-form__message--error {
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .bio-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bio-form__choice-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bio-form__coordinates {
+    grid-template-columns: 1fr;
+  }
+
+  .bio-form__location-row,
+  .bio-form__map-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bio-form__map-caption {
+    white-space: normal;
+  }
+}
