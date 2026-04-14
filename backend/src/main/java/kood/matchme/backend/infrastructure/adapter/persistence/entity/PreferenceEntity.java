@@ -26,10 +26,6 @@ public class PreferenceEntity implements JpaEntity {
 
   @NotNull
   @Column(nullable = false)
-  private Integer talkativeLevel;
-
-  @NotNull
-  @Column(nullable = false)
   @Enumerated(EnumType.STRING)
   private Role role;
 
