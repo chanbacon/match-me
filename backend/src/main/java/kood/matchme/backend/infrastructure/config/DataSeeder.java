@@ -41,7 +41,7 @@ import kood.matchme.backend.infrastructure.web.auth.AuthRequest;
 
 @Slf4j
 @Configuration
-@Profile("dev")
+@Profile({ "dev", "dev-docker" })
 @RequiredArgsConstructor
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class DataSeeder {
@@ -90,33 +90,33 @@ public class DataSeeder {
     barUser.setProfilePictureUri("cat-angy.png");
 
     var fooBio = new BioEntity()
-      .setId(UUID.randomUUID())
-      .setGender(Gender.Male)
-      .setLatitude(BigDecimal.valueOf(50))
-      .setLongitude(BigDecimal.valueOf(30))
-      .setMusicGenres(List.of(MusicGenre.Rock, MusicGenre.Classical, MusicGenre.Metal))
-      .setRole(Role.Both)
-      .setTalkativeLevel(5)
-      .setTravelPatterns(List.of(TravelPattern.Daily))
-      .setUser(fooUser);
+        .setId(UUID.randomUUID())
+        .setGender(Gender.Male)
+        .setLatitude(BigDecimal.valueOf(50))
+        .setLongitude(BigDecimal.valueOf(30))
+        .setMusicGenres(List.of(MusicGenre.Rock, MusicGenre.Classical, MusicGenre.Metal))
+        .setRole(Role.Both)
+        .setTalkativeLevel(5)
+        .setTravelPatterns(List.of(TravelPattern.Daily))
+        .setUser(fooUser);
 
     var barBio = new BioEntity()
-      .setId(UUID.randomUUID())
-      .setGender(Gender.Female)
-      .setLatitude(BigDecimal.valueOf(50))
-      .setLongitude(BigDecimal.valueOf(30))
-      .setMusicGenres(List.of(MusicGenre.Jazz, MusicGenre.Classical, MusicGenre.Metal))
-      .setRole(Role.Driver)
-      .setTalkativeLevel(5)
-      .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible))
-      .setUser(barUser);
-    
+        .setId(UUID.randomUUID())
+        .setGender(Gender.Female)
+        .setLatitude(BigDecimal.valueOf(50))
+        .setLongitude(BigDecimal.valueOf(30))
+        .setMusicGenres(List.of(MusicGenre.Jazz, MusicGenre.Classical, MusicGenre.Metal))
+        .setRole(Role.Driver)
+        .setTalkativeLevel(5)
+        .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible))
+        .setUser(barUser);
+
     var fooPreference = new PreferenceEntity()
-      .setId(UUID.randomUUID())
-      .setGenders(List.of(Gender.Female))
-      .setRadius(100)
-      .setRole(Role.Both)
-      .setUser(fooUser);
+        .setId(UUID.randomUUID())
+        .setGenders(List.of(Gender.Female))
+        .setRadius(100)
+        .setRole(Role.Both)
+        .setUser(fooUser);
 
     var barPreference = new PreferenceEntity()
         .setId(UUID.randomUUID())
