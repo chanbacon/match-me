@@ -34,12 +34,6 @@ public class SeederController {
     return ResponseEntity.created(URI.create("/api/me")).body(dtos);
   }
 
-  @GetMapping("/connections")
-  public ResponseEntity<String> connections() {
-
-    return ResponseEntity.created(URI.create("/api/me")).build();
-  }
-
   @DeleteMapping
   public ResponseEntity<String> delete() {
     seedUsersUseCase.purge();

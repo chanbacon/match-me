@@ -1,5 +1,6 @@
 package kood.matchme.backend.infrastructure.config;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +22,17 @@ import kood.matchme.backend.application.port.in.auth.LoginUseCase;
 import kood.matchme.backend.application.port.in.auth.RegistrationUseCase;
 import kood.matchme.backend.application.port.out.auth.JwtPort;
 import kood.matchme.backend.domain.model.enums.ConnectionStatus;
+import kood.matchme.backend.domain.model.enums.Gender;
+import kood.matchme.backend.domain.model.enums.MusicGenre;
+import kood.matchme.backend.domain.model.enums.Role;
+import kood.matchme.backend.domain.model.enums.TravelPattern;
 import kood.matchme.backend.domain.model.valueobject.Email;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.Location;
+import kood.matchme.backend.infrastructure.adapter.persistence.entity.BioEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.CityEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.ConnectionEntity;
+import kood.matchme.backend.infrastructure.adapter.persistence.entity.PreferenceEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.AccountJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.CityJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.ConnectionJpaRepository;
@@ -33,6 +41,7 @@ import kood.matchme.backend.infrastructure.web.auth.AuthRequest;
 
 @Slf4j
 @Configuration
+@Profile("dev")
 @RequiredArgsConstructor
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class DataSeeder {
@@ -79,6 +88,47 @@ public class DataSeeder {
 
     fooUser.setProfilePictureUri("cat-sus.png");
     barUser.setProfilePictureUri("cat-angy.png");
+
+    var fooBio = new BioEntity()
+      .setId(UUID.randomUUID())
+      .setGender(Gender.Male)
+      .setLatitude(BigDecimal.valueOf(50))
+      .setLongitude(BigDecimal.valueOf(30))
+      .setMusicGenres(List.of(MusicGenre.Rock, MusicGenre.Classical, MusicGenre.Metal))
+      .setRole(Role.Both)
+      .setTalkativeLevel(5)
+      .setTravelPatterns(List.of(TravelPattern.Daily))
+      .setUser(fooUser);
+
+    var barBio = new BioEntity()
+      .setId(UUID.randomUUID())
+      .setGender(Gender.Female)
+      .setLatitude(BigDecimal.valueOf(50))
+      .setLongitude(BigDecimal.valueOf(30))
+      .setMusicGenres(List.of(MusicGenre.Jazz, MusicGenre.Classical, MusicGenre.Metal))
+      .setRole(Role.Driver)
+      .setTalkativeLevel(5)
+      .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible))
+      .setUser(barUser);
+    
+    var fooPreference = new PreferenceEntity()
+      .setId(UUID.randomUUID())
+      .setGenders(List.of(Gender.Female))
+      .setRadius(100)
+      .setRole(Role.Both)
+      .setUser(fooUser);
+
+    var barPreference = new PreferenceEntity()
+        .setId(UUID.randomUUID())
+        .setGenders(List.of(Gender.Male))
+        .setRadius(100)
+        .setRole(Role.Both)
+        .setUser(barUser);
+
+    fooUser.setBio(fooBio);
+    fooUser.setPreference(fooPreference);
+    barUser.setBio(barBio);
+    barUser.setPreference(barPreference);
 
     userRepository.save(fooUser);
     userRepository.save(barUser);
