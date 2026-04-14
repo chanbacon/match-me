@@ -1,3 +1,5 @@
+import "./Button.css";
+
 type Props = {
   children: React.ReactNode;
   variant?: "primary" | "secondary";

@@ -1,0 +1,86 @@
+.profile-form {
+  display: grid;
+  gap: 20px;
+}
+
+.profile-form__header {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-form__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 0.04em;
+}
+
+.profile-form__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+  color: #111827;
+}
+
+.profile-form__description {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.profile-form__field {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-form__label {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.profile-form__textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.profile-form__textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.profile-form__textarea::placeholder {
+  color: #94a3b8;
+}
+
+.profile-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-form__message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-form__message--success {
+  color: #15803d;
+}
+
+.profile-form__message--error {
+  color: #dc2626;
+}

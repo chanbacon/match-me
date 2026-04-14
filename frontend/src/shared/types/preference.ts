@@ -3,14 +3,16 @@ import type { Gender, Role } from "./bio";
 export type PreferenceData = {
   id: string;
   genders: Gender[];
-  roles: Role[];
+  role: Role;
   radius: number;
+  talkativeLevel: number;
 };
 
 export type CreatePreferenceRequest = {
   genders: Gender[];
-  roles: Role[];
+  role: Role;
   radius: number;
+  talkativeLevel: number;
 };
 
 export type UpdatePreferenceRequest = Partial<CreatePreferenceRequest>;

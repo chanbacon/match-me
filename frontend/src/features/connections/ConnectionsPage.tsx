@@ -6,6 +6,9 @@ import {
   type ConnectionCardData,
 } from "./connectionsService";
 
+import Loader from "../../shared/ui/Loader";
+import "./ConnectionsPage.css";
+
 function getCurrentUserIdFromToken(): string {
   const token = localStorage.getItem("token");
 
@@ -23,7 +26,6 @@ function getCurrentUserIdFromToken(): string {
 export default function ConnectionsPage() {
   const [connections, setConnections] = useState<ConnectionCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const currentUserId = getCurrentUserIdFromToken();
 
@@ -34,48 +36,71 @@ export default function ConnectionsPage() {
   async function loadConnections() {
     try {
       setIsLoading(true);
-      setError(null);
-      const data = await getConnectionCards(currentUserId);
-      setConnections(data);
+
+      const data = currentUserId
+        ? await getConnectionCards(currentUserId)
+        : [];
+      setConnections(
+        data.filter((connection) => connection.status === "Accepted")
+      );
     } catch (err) {
       console.error(err);
-      setError("Failed to load connections.");
+      setConnections([]);
     } finally {
       setIsLoading(false);
     }
   }
 
   async function handleDisconnect(connectionId: string) {
-    await disconnectConnection(connectionId);
-    await loadConnections();
+    try {
+      await disconnectConnection(connectionId);
+      await loadConnections();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   if (isLoading) {
-    return <p>Loading connections...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
-  if (connections.length === 0) {
-    return <p>No connections yet.</p>;
+    return (
+      <main className="connections-page">
+        <div className="connections-page__loading">
+          <Loader />
+          <p>Loading connections...</p>
+        </div>
+      </main>
+    );
   }
 
   return (
-    <section>
-      <h1>Connections</h1>
+    <main className="connections-page">
+      <section className="connections-page__hero">
+        <p className="connections-page__badge">Your network</p>
+        <h1 className="connections-page__title">Connections</h1>
+        <p className="connections-page__description">
+          Manage the people you are already connected with and keep your
+          ride-sharing network organized.
+        </p>
+      </section>
 
-      <div style={{ display: "grid", gap: 12 }}>
-        {connections.map((connection) => (
-          <ConnectionCard
-            key={connection.id}
-            connection={connection}
-            currentUserId={currentUserId}
-            onDisconnect={handleDisconnect}
-          />
-        ))}
-      </div>
-    </section>
+      <section className="connections-page__list">
+        {connections.length === 0 ? (
+          <div className="connections-page__empty">
+            <h2 className="connections-page__empty-title">No connections yet</h2>
+            <p className="connections-page__empty-description">
+              Once you start connecting with people, they will appear here.
+            </p>
+          </div>
+        ) : (
+          connections.map((connection) => (
+            <ConnectionCard
+              key={connection.id}
+              connection={connection}
+              currentUserId={currentUserId || "me"}
+              onDisconnect={handleDisconnect}
+            />
+          ))
+        )}
+      </section>
+    </main>
   );
 }

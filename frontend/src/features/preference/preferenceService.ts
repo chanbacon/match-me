@@ -33,7 +33,7 @@ function getUserIdFromToken(): string {
 
 function getPreferenceUrl(): string {
   const userId = getUserIdFromToken();
-  return `/api/v1/users/${userId}/preference`;
+  return `/users/${userId}/preference`;
 }
 
 export async function getUserPreference(): Promise<PreferenceData | null> {

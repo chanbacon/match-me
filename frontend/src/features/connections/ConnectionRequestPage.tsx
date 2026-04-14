@@ -1,3 +1,4 @@
+import "./ConnectionRequestPage.css";
 import { useEffect, useState } from "react";
 import ConnectionCard from "./components/ConnectionCard";
 import {
@@ -6,6 +7,9 @@ import {
   rejectConnection,
   type ConnectionCardData,
 } from "./connectionsService";
+
+import Loader from "../../shared/ui/Loader";
+import "./ConnectionRequestPage.css";
 
 function getCurrentUserIdFromToken(): string {
   const token = localStorage.getItem("token");
@@ -37,7 +41,8 @@ export default function ConnectionRequestPage() {
       setIsLoading(true);
       setError(null);
 
-      const data = await getConnectionCards(currentUserId);
+      const data = currentUserId ? await getConnectionCards(currentUserId) : [];
+
       const incomingPending = data.filter(
         (connection) =>
           connection.status === "Pending" &&
@@ -54,42 +59,84 @@ export default function ConnectionRequestPage() {
   }
 
   async function handleAccept(connectionId: string) {
-    await acceptConnection(connectionId);
-    await loadRequests();
+    try {
+      await acceptConnection(connectionId);
+      await loadRequests();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   async function handleReject(connectionId: string) {
-    await rejectConnection(connectionId);
-    await loadRequests();
+    try {
+      await rejectConnection(connectionId);
+      await loadRequests();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   if (isLoading) {
-    return <p>Loading connection requests...</p>;
+    return (
+      <main className="connection-request-page">
+        <div className="connection-request-page__loading">
+          <Loader />
+          <p>Loading connection requests...</p>
+        </div>
+      </main>
+    );
   }
 
   if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
-  if (requests.length === 0) {
-    return <p>No pending requests.</p>;
+    return (
+      <main className="connection-request-page">
+        <section className="connection-request-page__list">
+          <div className="connection-request-page__empty">
+            <h2 className="connection-request-page__empty-title">
+              Could not load requests
+            </h2>
+            <p className="connection-request-page__empty-description">
+              {error}
+            </p>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (
-    <section>
-      <h1>Connection Requests</h1>
+    <main className="connection-request-page">
+      <section className="connection-request-page__hero">
+        <p className="connection-request-page__badge">Pending requests</p>
+        <h1 className="connection-request-page__title">Connection Requests</h1>
+        <p className="connection-request-page__description">
+          Review incoming ride-sharing requests and decide who you want to
+          connect with.
+        </p>
+      </section>
 
-      <div style={{ display: "grid", gap: 12 }}>
-        {requests.map((connection) => (
-          <ConnectionCard
-            key={connection.id}
-            connection={connection}
-            currentUserId={currentUserId}
-            onAccept={handleAccept}
-            onReject={handleReject}
-          />
-        ))}
-      </div>
-    </section>
+      <section className="connection-request-page__list">
+        {requests.length === 0 ? (
+          <div className="connection-request-page__empty">
+            <h2 className="connection-request-page__empty-title">
+              No pending requests
+            </h2>
+            <p className="connection-request-page__empty-description">
+              New incoming connection requests will appear here.
+            </p>
+          </div>
+        ) : (
+          requests.map((connection) => (
+            <ConnectionCard
+              key={connection.id}
+              connection={connection}
+              currentUserId={currentUserId}
+              onAccept={handleAccept}
+              onReject={handleReject}
+            />
+          ))
+        )}
+      </section>
+    </main>
   );
 }
