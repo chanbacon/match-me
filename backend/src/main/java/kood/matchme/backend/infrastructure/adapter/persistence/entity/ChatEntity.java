@@ -52,14 +52,19 @@ public class ChatEntity implements JpaEntity {
   @Column(nullable = false)
   private Instant createdAt;
 
-  public void setParticipants(UserEntity first, UserEntity second) {
-    if (first.getId().compareTo(second.getId()) > 0) {
+  public ChatEntity setParticipants(List<UserEntity> users) {
+    var first = users.get(0);
+    var second = users.get(1);
+    var firstId = first.getId().toString();
+    var secondId = second.getId().toString();
+    if (firstId.compareTo(secondId) > 0) {
       smallerUser = second;
       biggerUser = first;
     } else {
       smallerUser = first;
       biggerUser = second;
     }
+    return this;
   }
 
   public List<UserEntity> getParticipants() {

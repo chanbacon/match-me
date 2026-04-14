@@ -40,7 +40,8 @@ public class ForwardLoggingFilter extends OncePerRequestFilter {
       "/connections",
       "/preference",
       "/bio",
-      "/profile");
+      "/profile",
+      "/chats");
 
   @Override
   protected void doFilterInternal(

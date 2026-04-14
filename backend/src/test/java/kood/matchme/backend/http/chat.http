@@ -10,13 +10,24 @@ Content-Type: application/json
 }
 ###
 
-@jwt = {{login.response.body.accessToken}}
+@access_token = {{login.response.body.accessToken}}
 
-# @name recommendations
-GET {{api}}/recommendations
-Authorization: Bearer {{jwt}}
+# @name connections
+GET {{api}}/connections
+Authorization: Bearer {{access_token}}
 ###
 
-POST {{api}}/me/chats
-Authorization: Bearer {{jwt}}
+@targetId = {{connections.response.body.$[0].receiverId}}
+
+POST {{api}}/chats
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "otherUserId": "{{targetId}}"
+}
+###
+
+GET {{api}}/chats?otherUserId={{targetId}}
+Authorization: Bearer {{access_token}}
 ###

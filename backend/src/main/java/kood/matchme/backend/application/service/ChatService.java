@@ -3,6 +3,7 @@ package kood.matchme.backend.application.service;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,9 +26,8 @@ public class ChatService implements QueryChatUseCase, StartChatUseCase {
   private final ConnectionRepositoryPort connectionRepository;
 
   @Override
-  public List<Id<Chat>> all(Id<User> callerId) {
+  public List<Chat> all(Id<User> callerId) {
     return chatRepository.findByUserId(callerId).stream()
-        .map(Chat::id)
         .toList();
   }
 
@@ -65,6 +65,12 @@ public class ChatService implements QueryChatUseCase, StartChatUseCase {
 
     chatRepository.save(chat);
 
+    return chat;
+  }
+
+  @Override
+  public Optional<Chat> byParticipatIds(List<Id<User>> participantIds) {
+    var chat = chatRepository.findByParticipantIds(participantIds);
     return chat;
   }
 
