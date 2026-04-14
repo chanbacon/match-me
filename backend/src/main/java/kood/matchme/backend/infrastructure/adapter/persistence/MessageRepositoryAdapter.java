@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import kood.matchme.backend.application.port.out.chat.MessageRepositoryPort;
 import kood.matchme.backend.domain.model.Chat;
@@ -24,6 +25,7 @@ public class MessageRepositoryAdapter implements MessageRepositoryPort {
   private final MessageMapper mapper;
 
   @Override
+  @Transactional(readOnly = true)
   public List<Message> findByChatId(Id<Chat> chatId, int page, int size) {
     var pageRequest = PageRequest.of(page, size);
     return repository.findAllByChat_Id(chatId.id(), pageRequest).stream()
@@ -32,18 +34,21 @@ public class MessageRepositoryAdapter implements MessageRepositoryPort {
   }
 
   @Override
+  @Transactional
   public void save(Message message) {
     var entity = mapper.toEntity(message);
     repository.save(entity);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Message> findById(Id<Message> messageId) {
     return repository.findById(messageId.id())
         .map(mapper::toDomain);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<Optional<Message>> findAllByIds(List<Id<Message>> ids) {
     var uuids = ids.stream().map(Id::id).toList();
     var foundEntities = repository.findAllById(uuids);

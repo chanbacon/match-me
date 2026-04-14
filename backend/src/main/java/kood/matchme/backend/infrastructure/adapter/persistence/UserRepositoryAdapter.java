@@ -28,6 +28,7 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<User> findAll() {
     return userRepository.findAll().parallelStream()
         .map(mapper::toDomain)
@@ -35,6 +36,7 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<Id<User>> findAllIds() {
     return userRepository.findAllIds().parallelStream()
       .map(mapper::toId)
@@ -42,12 +44,14 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
   }
 
   @Override
+  @Transactional
   public void save(User user) {
     var entity = mapper.toEntity(user);
     userRepository.save(entity);
   }
 
   @Override
+  @Transactional
   public void deleteAll() {
     userRepository.deleteAll();
   }

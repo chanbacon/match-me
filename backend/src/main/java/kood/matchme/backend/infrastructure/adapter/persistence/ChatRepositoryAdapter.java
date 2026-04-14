@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
@@ -22,18 +23,21 @@ public class ChatRepositoryAdapter implements ChatRepositoryPort {
   private final ChatMapper mapper;
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Chat> findById(Id<Chat> chatId) {
     return repository.findById(chatId.id())
         .map(mapper::toDomain);
   }
 
   @Override
+  @Transactional
   public void save(Chat chat) {
     var entity = mapper.toEntity(chat);
     repository.save(entity);
   }
 
   @Override
+  @Transactional(readOnly = true)
   public List<Chat> findByUserId(Id<User> userId) {
     return repository.findByParticipantId(userId.id()).stream()
         .map(mapper::toDomain)
@@ -41,6 +45,7 @@ public class ChatRepositoryAdapter implements ChatRepositoryPort {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Chat> findByParticipantIds(List<Id<User>> users) {
     if (users.size() > 2)
       throw new IllegalArgumentException("Group chats not supported yet");
