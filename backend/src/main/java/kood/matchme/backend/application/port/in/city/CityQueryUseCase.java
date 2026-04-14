@@ -2,8 +2,8 @@ package kood.matchme.backend.application.port.in.city;
 
 import java.util.List;
 
-import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.City;
+import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.Location;
 import kood.matchme.backend.domain.model.valueobject.SearchRadius;
@@ -39,5 +39,5 @@ public interface CityQueryUseCase {
   /**
    * Returns list of cities that authenticated user specified in their bio
    */
-  List<City> ofCurrentUserBioFrequentDestinations();
+  List<City> ofUserFrequentDestinations(Id<User> userId);
 }

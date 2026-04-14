@@ -18,5 +18,5 @@ public interface UserQueryUseCase {
    *         authenticated user
    * @return {@link UserView.UserDetailsView} if user is to the authenticated user
    */
-  UserView byId(Id<User> userId);
+  UserView byId(Id<User> callerId, Id<User> userId);
 }

@@ -29,7 +29,7 @@ const messages: Message[] = [{
     readAt: "2025-02-05T23:51:00Z",
     status: "sent"
   },{
-    id: "mesg_02",
+    id: "msg_02",
     chatId: "chat_02",
     senderId: "dad",
     content: "Have you slept?",

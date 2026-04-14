@@ -3,11 +3,12 @@ package kood.matchme.backend.application.service;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.city.CityQueryUseCase;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.port.out.city.CitySearchPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.City;
+import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.Location;
 import kood.matchme.backend.domain.model.valueobject.SearchRadius;
@@ -16,7 +17,6 @@ import kood.matchme.backend.domain.model.valueobject.SearchRadius;
 @RequiredArgsConstructor
 public class CityService implements CityQueryUseCase {
 
-  private final AuthenticationPort authPort;
   private final CitySearchPort citySearchService;
 
   @Override
@@ -41,9 +41,8 @@ public class CityService implements CityQueryUseCase {
   }
 
   @Override
-  public List<City> ofCurrentUserBioFrequentDestinations() {
-    var userId = authPort.getContext().id();
-    return citySearchService.findUserBioFrequentDestinations(userId);
+  public List<City> ofUserFrequentDestinations(Id<User> callerId) {
+    return citySearchService.findUserBioFrequentDestinations(callerId);
   }
 
 }

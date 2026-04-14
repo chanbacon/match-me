@@ -29,6 +29,14 @@ public class ConnectionRepositoryAdapter implements ConnectionRepositoryPort {
   }
 
   @Override
+  public void saveAll(List<Connection> connections) {
+    var entities = connections.stream()
+        .map(mapper::toEntity)
+        .toList();
+    connectionRepository.saveAll(entities);
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public List<Connection> findByUserId(Id<User> userId) {
     return connectionRepository.findByParticipantId(userId.id())

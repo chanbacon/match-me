@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
+
 import kood.matchme.backend.application.port.in.connection.FriendsQueryUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsRequestUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsUpdateUseCase;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.domain.exception.AccessDenied;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
@@ -23,13 +23,12 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 @RequiredArgsConstructor
 public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUseCase, FriendsQueryUseCase {
 
-  private final AuthenticationPort authPort;
   private final ConnectionRepositoryPort connectionRepository;
   private final UserRepositoryPort userRepository;
 
   @Override
-  public Connection create(Connection.New newConnection) {
-    var initiatorId = authPort.getContext().id();
+  public Connection create(Id<User> callerId, Connection.New newConnection) {
+    var initiatorId = callerId;
     var receiverId = newConnection.receiverId();
 
     var receiverExists = userRepository.findById(receiverId).isPresent();
@@ -54,19 +53,18 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
   }
 
   @Override
-  public Connection update(Id<Connection> connectionId, Connection.Partial connectionUpdate) {
-    var connection = byId(connectionId)
+  public Connection update(Id<User> callerId, Id<Connection> connectionId, Connection.Partial connectionUpdate) {
+    var connection = byId(callerId, connectionId)
         .orElseThrow(() -> new NotFound("Connection"));
-    var userId = authPort.getContext().id();
     var initiatorId = connection.initiatorId();
     var receiverId = connection.receiverId();
 
     // initiator cannot change connection, only delete it
-    if (userId.equals(initiatorId))
+    if (callerId.equals(initiatorId))
       return connection;
 
     // only receiver can change connection
-    if (!userId.equals(receiverId))
+    if (!callerId.equals(receiverId))
       throw new AccessDenied();
 
     var status = connectionUpdate.status()
@@ -98,23 +96,20 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
   }
 
   @Override
-  public List<Connection> all() {
-    var userId = authPort.getContext().id();
-    return connectionRepository.findByUserId(userId);
+  public List<Connection> all(Id<User> callerId) {
+    return connectionRepository.findByUserId(callerId);
   }
 
   @Override
-  public Optional<Connection> byId(Id<Connection> id) {
-    var userId = authPort.getContext().id();
-
+  public Optional<Connection> byId(Id<User> callerId, Id<Connection> id) {
     return connectionRepository.findById(id)
-        .filter(conn -> userId.equals(conn.initiatorId())
-            || userId.equals(conn.receiverId()));
+        .filter(conn -> callerId.equals(conn.initiatorId())
+            || callerId.equals(conn.receiverId()));
   }
 
   @Override
-  public Optional<Connection> between(Id<User> firstId, Id<User> secondId) {
-    return connectionRepository.findByParticipantIds(firstId, secondId);
+  public Optional<Connection> between(Id<User> callerId, Id<User> secondId) {
+    return connectionRepository.findByParticipantIds(callerId, secondId);
   }
 
 }

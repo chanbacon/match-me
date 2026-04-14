@@ -15,6 +15,7 @@ import kood.matchme.backend.application.port.in.connection.FriendsRequestUseCase
 import kood.matchme.backend.application.port.in.connection.FriendsUpdateUseCase;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.mapper.domain.ConnectionMapper;
+import kood.matchme.backend.infrastructure.web.resource.Auth;
 
 @RestController
 @RequestMapping("/api/users/{userId}/connections")
@@ -30,7 +31,9 @@ public class UserConnectionsController {
   @GetMapping
   public ResponseEntity<List<ConnectionResponse>> get(
       @PathVariable String userId) {
-    var connections = queryConnectionService.all()
+    var callerId = Auth.getId();
+    var connections = queryConnectionService.all(
+        callerId)
         .parallelStream()
         .map(mapper::toDto)
         .toList();
@@ -41,8 +44,9 @@ public class UserConnectionsController {
   public ResponseEntity<ConnectionResponse> post(
       @PathVariable String userId,
       @Valid @RequestBody ConnectionNewRequest request) {
+    var callerId = Auth.getId();
     var newConnection = mapper.toNew(request);
-    var created = createConnectionService.create(newConnection);
+    var created = createConnectionService.create(callerId, newConnection);
     var dto = mapper.toDto(created);
     var uri = URI.create("/api/users/" + userId + "/connections/" + dto.id());
     return ResponseEntity.created(uri).body(dto);
@@ -53,8 +57,9 @@ public class UserConnectionsController {
       @PathVariable String userId,
       @PathVariable String connectionId,
       @Valid @RequestBody ConnectionUpdateRequest connectionUpdate) {
+    var callerId = Auth.getId();
     var partial = mapper.toPartial(connectionUpdate);
-    updateConnectionService.update(Id.of(connectionId), partial);
+    updateConnectionService.update(callerId, Id.of(connectionId), partial);
     return ResponseEntity.ok().build();
   }
 

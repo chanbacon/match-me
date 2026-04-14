@@ -1,17 +1,17 @@
 package kood.matchme.backend.application.service;
 
-import lombok.RequiredArgsConstructor;
-
 import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.in.userdata.BioUseCase;
 import kood.matchme.backend.application.port.out.UserDataRepositoryPort;
-import kood.matchme.backend.application.port.out.auth.AuthenticationPort;
 import kood.matchme.backend.application.port.out.city.CitySearchPort;
 import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Bio;
 import kood.matchme.backend.domain.model.City;
+import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.view.BioView;
 
@@ -20,13 +20,11 @@ import kood.matchme.backend.domain.model.view.BioView;
 public class BioService implements BioUseCase {
 
   private final UserDataRepositoryPort<Bio> bioRepository;
-  private final AuthenticationPort auth;
   private final CitySearchPort citySearchPort;
 
   @Override
-  public BioView get() {
-    var userId = auth.getContext().id();
-    var bio = bioRepository.findByUserId(userId)
+  public BioView get(Id<User> callerId) {
+    var bio = bioRepository.findByUserId(callerId)
         .orElseThrow(() -> new NotFound("Bio"));
 
     var frequentDestinations = mapCityIdsToNames(bio.frequentDestinationIds());
@@ -35,9 +33,8 @@ public class BioService implements BioUseCase {
   }
 
   @Override
-  public BioView create(Bio.New newBio) {
-    var userId = auth.getContext().id();
-    var existing = bioRepository.findByUserId(userId);
+  public BioView create(Id<User> callerId, Bio.New newBio) {
+    var existing = bioRepository.findByUserId(callerId);
 
     if (existing.isPresent())
       throw new AlreadyExists("Bio");
@@ -53,7 +50,7 @@ public class BioService implements BioUseCase {
         newBio.talkativeLevel(),
         newBio.location(),
         frequentDestinationIds,
-        userId);
+        callerId);
 
     bioRepository.save(bio);
 
@@ -63,9 +60,8 @@ public class BioService implements BioUseCase {
   }
 
   @Override
-  public BioView replace(Bio.New newBio) {
-    var userId = auth.getContext().id();
-    var existing = bioRepository.findByUserId(userId);
+  public BioView replace(Id<User> callerId, Bio.New newBio) {
+    var existing = bioRepository.findByUserId(callerId);
 
     var bioId = existing.map(Bio::id)
         .orElse(Id.random());
@@ -81,7 +77,7 @@ public class BioService implements BioUseCase {
         newBio.talkativeLevel(),
         newBio.location(),
         frequentDestinationIds,
-        userId);
+        callerId);
 
     bioRepository.save(bio);
 
@@ -91,9 +87,8 @@ public class BioService implements BioUseCase {
   }
 
   @Override
-  public BioView update(Bio.Partial updates) {
-    var userId = auth.getContext().id();
-    var original = bioRepository.findByUserId(userId)
+  public BioView update(Id<User> callerId, Bio.Partial updates) {
+    var original = bioRepository.findByUserId(callerId)
         .orElseThrow(() -> new NotFound("Bio"));
 
     var frequentDestinationIds = updates.frequentDestinations()
