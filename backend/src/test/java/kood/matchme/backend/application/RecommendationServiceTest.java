@@ -71,7 +71,6 @@ public class RecommendationServiceTest {
     var userPreference = new Preference(
         Id.random(),
         new SearchRadius(20),
-        new TalkativeLevel(3),
         Role.Passenger,
         List.of(Gender.Female),
         user.id());

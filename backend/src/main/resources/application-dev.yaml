@@ -15,4 +15,4 @@ spring:
       lifecycle-management: start-and-stop
 
 cors:
-  allowed-origins: http://localhost:5173
+  allowed-origins: http://localhost:3000

@@ -1,0 +1,33 @@
+@api = http://localhost:8080/api
+
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "foo@test.com",
+  "password": "foo_password"
+}
+###
+
+@access_token = {{login.response.body.accessToken}}
+
+# @name connections
+GET {{api}}/connections
+Authorization: Bearer {{access_token}}
+###
+
+@targetId = {{connections.response.body.$[0].receiverId}}
+
+POST {{api}}/chats
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "otherUserId": "{{targetId}}"
+}
+###
+
+GET {{api}}/chats?otherUserId={{targetId}}
+Authorization: Bearer {{access_token}}
+###

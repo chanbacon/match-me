@@ -46,7 +46,7 @@ public class SeederService implements SeedUsersUseCase {
   private final RegisterPort registerPort;
   private final PasswordPort passwordPort;
 
-  private static final double MAX_SEARCH_RADIUS_KM = 12;
+  private static final double MAX_SEARCH_RADIUS_KM = 100;
   private static final double MAX_LOCATION_OFFSET_KM = 1;
   private static final int MAX_ACCOUNT_AGE_DAYS = 30;
 
@@ -112,7 +112,6 @@ public class SeederService implements SeedUsersUseCase {
           var preference = new Preference(
               preferenceId,
               getRandomSearchRadius(),
-              getRandomTalkativeLevel(),
               Role.values().random(),
               Gender.values().randoms(),
               userId);

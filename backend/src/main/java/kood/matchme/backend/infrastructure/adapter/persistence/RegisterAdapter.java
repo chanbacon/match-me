@@ -52,6 +52,7 @@ public class RegisterAdapter implements RegisterPort {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public boolean isEmailAvailable(Email email) {
     return accountRepository.findByEmail(email.address()).isEmpty();
   }

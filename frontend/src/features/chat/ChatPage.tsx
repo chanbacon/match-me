@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { useLocation } from "react-router-dom";
 
 import type { Chat, Message } from "./chatTypes";
 import ChatList from "./components/ChatList";
@@ -17,6 +18,14 @@ export default function ChatPage() {
   const [ error, setError ] = useState<string | null>(null);
   const [ isTyping, setIsTyping ] = useState(false);
   const [ isOtherUserTyping, setIsOtherUserTyping ] = useState(false); 
+  const location = useLocation();
+  const initialChatId = location.state?.chatId;
+
+  useEffect(() => {
+    if (initialChatId) {
+      setActiveChatId(initialChatId);
+    }
+  }, [initialChatId]);
  
   useEffect(() => {
     async function fetchChats() {

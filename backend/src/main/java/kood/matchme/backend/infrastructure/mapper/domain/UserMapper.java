@@ -20,6 +20,7 @@ public interface UserMapper {
   @Mapping(target = "profile", source = "profileId")
   @Mapping(target = "preference", source = "preferenceId")
   @Mapping(target = "connections", ignore = true)
+  @Mapping(target = "chats", ignore = true)
   UserEntity toEntity(User user);
 
   User toDomain(UserEntity entity);

@@ -29,6 +29,7 @@ public class ConnectionRepositoryAdapter implements ConnectionRepositoryPort {
   }
 
   @Override
+  @Transactional
   public void saveAll(List<Connection> connections) {
     var entities = connections.stream()
         .map(mapper::toEntity)
@@ -46,6 +47,7 @@ public class ConnectionRepositoryAdapter implements ConnectionRepositoryPort {
   }
 
   @Override
+  @Transactional(readOnly = true)
   public Optional<Connection> findByParticipantIds(Id<User> firstId, Id<User> secondId) {
     var firstStr = firstId.id().toString();
     var secondStr = secondId.id().toString();

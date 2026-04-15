@@ -14,6 +14,7 @@ type Props = {
   onAccept?: (connectionId: string) => Promise<void>;
   onReject?: (connectionId: string) => Promise<void>;
   onDisconnect?: (connectionId: string) => Promise<void>;
+  onOpenChat?: (otherUserId: string) => Promise<void>;
 };
 
 export default function ConnectionCard({
@@ -22,6 +23,7 @@ export default function ConnectionCard({
   onAccept,
   onReject,
   onDisconnect,
+  onOpenChat,
 }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +120,17 @@ export default function ConnectionCard({
                   Reject
                 </Button>
               </>
+            )}
+
+            {!showActions && connection.status === "Accepted" && onOpenChat && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => onOpenChat(connection.otherUser.id)}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Processing..." : "Open Chat"}
+              </Button>
             )}
 
             {!showActions && onDisconnect && (

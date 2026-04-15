@@ -32,7 +32,6 @@ public class PreferenceService implements PreferenceUseCase {
     var preference = new Preference(
         Id.random(),
         newPreference.radius(),
-        newPreference.talkativeLevel(),
         newPreference.role(),
         newPreference.genders(),
         callerId);
@@ -51,7 +50,6 @@ public class PreferenceService implements PreferenceUseCase {
     var preference = new Preference(
         preferenceId,
         newPreference.radius(),
-        newPreference.talkativeLevel(),
         newPreference.role(),
         newPreference.genders(),
         callerId);
@@ -67,7 +65,6 @@ public class PreferenceService implements PreferenceUseCase {
     var preference = new Preference(
         original.id(),
         updates.radius().orElse(original.radius()),
-        updates.talkativeLevel().orElse(original.talkativeLevel()),
         updates.role().orElse(original.role()),
         updates.genders().orElse(original.genders()),
         original.userId());

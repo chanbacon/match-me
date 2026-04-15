@@ -47,8 +47,22 @@ public class UserEntity implements JpaEntity {
   @OneToMany(mappedBy = "biggerId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   private List<ConnectionEntity> connectionsAsBiggerId = new ArrayList<>();
 
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
+  @OneToMany(mappedBy = "smallerUser", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  private List<ChatEntity> chatsAsSmallerId = new ArrayList<>();
+
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
+  @OneToMany(mappedBy = "biggerUser", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+  private List<ChatEntity> chatsAsBiggerId = new ArrayList<>();
+
   public List<ConnectionEntity> getConnections() {
     return Stream.concat(connectionsAsSmallerId.stream(), connectionsAsBiggerId.stream()).toList();
+  }
+
+  public List<ChatEntity> getChats() {
+    return Stream.concat(chatsAsSmallerId.stream(), chatsAsBiggerId.stream()).toList();
   }
 
   public UUID getAccountId() {
