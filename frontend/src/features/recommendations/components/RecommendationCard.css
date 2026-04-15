@@ -34,6 +34,16 @@
   color: #111827;
 }
 
+.recommendation-card__profile-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.recommendation-card__profile-link:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
 .recommendation-card__subtitle {
   margin: 0;
   font-size: 14px;

@@ -1,5 +1,6 @@
 import "./ConnectionCard.css";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { ConnectionCardData } from "../connectionsService";
 
 import Avatar from "../../../shared/ui/Avatar";
@@ -89,7 +90,12 @@ export default function ConnectionCard({
 
             <div className="connection-card__info">
               <h3 className="connection-card__name">
-                {connection.otherUser.name}
+                <Link
+                  className="connection-card__profile-link"
+                  to={`/users/${connection.otherUser.id}`}
+                >
+                  {connection.otherUser.name}
+                </Link>
               </h3>
 
               <div className="connection-card__meta">
