@@ -35,6 +35,7 @@ public interface ChatMapper {
             m.chatId().toString(),
             m.createdAt().toString(),
             m.readAt().map(Instant::toString).orElse(null))).toList(),
-        chat.createdAt().toString());
+        chat.createdAt().toString(),
+        chat.hasUnread());
   }
 }

@@ -9,5 +9,6 @@ public record Chat(
     Id<Chat> id,
     List<Id<User>> participantIds,
     List<Id<Message>> messageIds,
-    Instant createdAt) {
+    Instant createdAt,
+    boolean hasUnread) {
 }

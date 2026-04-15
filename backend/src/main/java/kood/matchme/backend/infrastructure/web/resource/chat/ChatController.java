@@ -16,7 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
-
+import kood.matchme.backend.application.port.in.chat.MarkChatAsReadUseCase;
 import kood.matchme.backend.application.port.in.chat.QueryChatUseCase;
 import kood.matchme.backend.application.port.in.chat.QueryMessageUseCase;
 import kood.matchme.backend.application.port.in.chat.StartChatUseCase;
@@ -32,8 +32,11 @@ import kood.matchme.backend.infrastructure.web.resource.Auth;
 public class ChatController {
 
   private final QueryChatUseCase queryChatService;
-  private final QueryMessageUseCase queryMessageUseCase;
+  private final MarkChatAsReadUseCase markChatAsReadUseCase;
   private final StartChatUseCase startChatUseCase;
+
+  private final QueryMessageUseCase queryMessageUseCase;
+
   private final ChatMapper chatMapper;
 
   @PostMapping
@@ -53,6 +56,15 @@ public class ChatController {
         false);
 
     return ResponseEntity.ok(dto);
+  }
+
+  @PostMapping
+  public ResponseEntity<String> read(
+      @PathVariable String userId,
+      @PathVariable String chatId) {
+    var callerId = Auth.getId();
+    markChatAsReadUseCase.markAsRead(callerId, Id.of(chatId));
+    return ResponseEntity.ok().build();
   }
 
   @GetMapping

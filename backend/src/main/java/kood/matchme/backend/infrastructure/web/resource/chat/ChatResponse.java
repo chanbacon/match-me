@@ -6,5 +6,6 @@ public record ChatResponse(
     String id,
     List<String> participantIds,
     List<MessageResponse> messages,
-    String createdAt) {
+    String createdAt,
+    Boolean hasUnread) {
 }

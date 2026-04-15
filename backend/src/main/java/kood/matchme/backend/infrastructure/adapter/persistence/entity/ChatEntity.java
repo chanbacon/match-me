@@ -52,6 +52,10 @@ public class ChatEntity implements JpaEntity {
   @Column(nullable = false)
   private Instant createdAt;
 
+  @NotNull
+  @Column(nullable = false)
+  private boolean hasUnread;
+
   public ChatEntity setParticipants(List<UserEntity> users) {
     var first = users.get(0);
     var second = users.get(1);
