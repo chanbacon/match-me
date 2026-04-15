@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.in.chat.QueryChatUseCase;
@@ -57,16 +58,15 @@ public class ChatController {
   @GetMapping
   public ResponseEntity<List<ChatPreviewResponse>> getByUser(
       @PathVariable String userId,
-      @RequestParam String otherUserId) {
+      @RequestParam(required = false) String otherUserId) {
     var callerId = Auth.getId();
-    var targetId = Id.<User>of(otherUserId);
 
     var allChats = queryChatService.all(callerId);
 
     var chats = otherUserId == null
         ? allChats
         : allChats.stream()
-            .filter(c -> c.participantIds().contains(targetId))
+            .filter(c -> c.participantIds().contains(Id.<User>of(otherUserId)))
             .toList();
 
     var dtos = chats.stream()
@@ -97,7 +97,7 @@ public class ChatController {
   public ResponseEntity<ChatResponse> getById(
       @PathVariable String userId,
       @PathVariable String chatId,
-      @RequestParam(defaultValue = "0") @Positive Integer page,
+      @RequestParam(defaultValue = "0") @PositiveOrZero Integer page,
       @RequestParam(defaultValue = "20") @Positive Integer size) {
     var callerId = Auth.getId();
     var chat = queryChatService.byId(callerId, Id.of(chatId));
