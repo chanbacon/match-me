@@ -58,7 +58,7 @@ public class ChatController {
     return ResponseEntity.ok(dto);
   }
 
-  @PostMapping
+  @PostMapping("/{chatId}/read")
   public ResponseEntity<String> read(
       @PathVariable String userId,
       @PathVariable String chatId) {

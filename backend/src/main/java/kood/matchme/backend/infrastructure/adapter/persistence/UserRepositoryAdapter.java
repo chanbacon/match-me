@@ -44,6 +44,13 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
   }
 
   @Override
+  public List<Id<User>> findAllNotConnected(Id<User> userId) {
+    return userRepository.findAllNotConnected(userId.id()).parallelStream()
+        .map(mapper::toId)
+        .toList();
+  }
+
+  @Override
   @Transactional
   public void save(User user) {
     var entity = mapper.toEntity(user);

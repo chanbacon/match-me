@@ -22,4 +22,19 @@ public interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
       WHERE u.account.email = :email
       """)
   void setProfilePictureUri(String email, String profilePictureUri);
+
+  @Query("""
+        SELECT u.id
+        FROM UserEntity u
+        WHERE u.id <> :id
+          AND u.id NOT IN (
+            SELECT CASE
+              WHEN c.smallerId.id = :id then c.biggerId.id
+              ELSE c.smallerId.id
+            END
+            FROM ConnectionEntity c
+            WHERE c.smallerId.id = :id or c.biggerId.id = :id
+          )
+      """)
+  List<UUID> findAllNotConnected(UUID id);
 }

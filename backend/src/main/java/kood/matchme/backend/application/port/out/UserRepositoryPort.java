@@ -18,6 +18,11 @@ public interface UserRepositoryPort {
   List<Id<User>> findAllIds();
 
   /**
+   * Returns ids of users that are not connected with user
+   */
+  List<Id<User>> findAllNotConnected(Id<User> userId);
+
+  /**
    * Finds user by their id
    */
   Optional<User> findById(Id<User> userId);
