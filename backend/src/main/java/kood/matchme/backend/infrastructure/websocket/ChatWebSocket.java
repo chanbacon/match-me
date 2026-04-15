@@ -17,6 +17,8 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.MessageContent;
 import kood.matchme.backend.infrastructure.websocket.payload.MessageRequest;
 import kood.matchme.backend.infrastructure.websocket.payload.MessageResponse;
+import kood.matchme.backend.infrastructure.websocket.payload.TypingRequest;
+import kood.matchme.backend.infrastructure.websocket.payload.TypingResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,6 +33,7 @@ public class ChatWebSocket {
   private final SimpMessagingTemplate messagingTemplate;
 
   private static final String QUEUE_ENDPOINT_MESSAGE = "/queue/messages";
+  private static final String QUEUE_ENDPOINT_TYPING = "/queue/typing";
 
   @MessageMapping("/chat/send")
   public void sendMessage(
@@ -50,9 +53,28 @@ public class ChatWebSocket {
         userId.toString(),
         QUEUE_ENDPOINT_MESSAGE,
         response));
+  }
 
-    log.debug("Message {} delivered to {} participants in chat {}",
-        savedMessage.id(), chat.participantIds().size(), chatId);
+  @MessageMapping("/chat/typing")
+  public void sendMessage(
+      @Payload TypingRequest typingRequest,
+      Principal principal) {
+
+    Id<User> callerId = Id.of(principal.getName());
+    Id<Chat> chatId = Id.of(typingRequest.chatId());
+
+    var chat = queryChatUseCase.byId(callerId, chatId);
+
+    var response = new TypingResponse(
+        typingRequest.chatId(),
+        callerId.id().toString());
+
+    chat.participantIds().stream()
+        .filter(id -> !id.equals(callerId))
+        .forEach(userId -> messagingTemplate.convertAndSendToUser(
+            userId.toString(),
+            QUEUE_ENDPOINT_TYPING,
+            response));
   }
 
   private MessageResponse toResponse(Message message, String clientMessageId) {
