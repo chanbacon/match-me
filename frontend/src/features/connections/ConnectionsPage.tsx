@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import ConnectionCard from "./components/ConnectionCard";
 import {
   disconnectConnection,
   getConnectionCards,
   type ConnectionCardData,
 } from "./connectionsService";
+
+import { getChatByOtherUserId, createChat } from "../chat/chatService";
 
 import Loader from "../../shared/ui/Loader";
 import "./ConnectionsPage.css";
@@ -28,6 +31,7 @@ export default function ConnectionsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const currentUserId = getCurrentUserIdFromToken();
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadConnections();
@@ -55,6 +59,18 @@ export default function ConnectionsPage() {
     try {
       await disconnectConnection(connectionId);
       await loadConnections();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function handleOpenChat(otherUserId: string) {
+    try {
+      let chat = await getChatByOtherUserId(otherUserId);
+      if (!chat) {
+        chat = await createChat(otherUserId);
+      }
+      navigate("/chats", { state: {chatId: chat.id} });
     } catch (err) {
       console.error(err);
     }
@@ -97,6 +113,7 @@ export default function ConnectionsPage() {
               connection={connection}
               currentUserId={currentUserId || "me"}
               onDisconnect={handleDisconnect}
+              onOpenChat={handleOpenChat}
             />
           ))
         )}

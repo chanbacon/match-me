@@ -25,3 +25,10 @@ export type IncomingMessage = {
   createdAt: string,
   clientMessageId?: string
 }
+
+export type ChatResponse = {
+  id: string,
+  participantsIds: string[],
+  messages: Message[],
+  createdAt: string
+}
