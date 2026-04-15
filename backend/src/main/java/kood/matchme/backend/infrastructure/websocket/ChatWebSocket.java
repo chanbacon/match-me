@@ -46,7 +46,7 @@ public class ChatWebSocket {
       @Payload ChatRequest chatRequest,
       Principal principal) {
 
-    var callerId = Id.<User>of(principal.toString());
+    var callerId = Id.<User>of(principal.getName());
     var participantIds = List.of(Id.<User>of(chatRequest.userId()));
     var chat = startChatUseCase.start(callerId, participantIds);
 
@@ -62,7 +62,7 @@ public class ChatWebSocket {
       @Payload MessageRequest messageRequest,
       Principal principal) {
 
-    Id<User> callerId = Id.of(principal.toString());
+    Id<User> callerId = Id.of(principal.getName());
     Id<Chat> chatId = Id.of(messageRequest.chatId());
 
     var content = MessageContent.from(messageRequest.content());
