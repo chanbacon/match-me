@@ -1,14 +1,16 @@
 package kood.matchme.backend.infrastructure.websocket.payload;
 
+import java.util.List;
+
 public record PresenseEvent(
-    String userId,
+    List<String> userIds,
     String status) {
 
-  public static PresenseEvent online(String userId) {
-    return new PresenseEvent(userId, "USER_ONLINE");
+  public static PresenseEvent online(List<String> userIds) {
+    return new PresenseEvent(userIds, "USER_ONLINE");
   }
 
-  public static PresenseEvent offline(String userId) {
-    return new PresenseEvent(userId, "USER_OFFLINE");
+  public static PresenseEvent offline(List<String> userIds) {
+    return new PresenseEvent(userIds, "USER_OFFLINE");
   }
 }
