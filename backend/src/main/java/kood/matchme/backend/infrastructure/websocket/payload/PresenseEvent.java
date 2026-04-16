@@ -7,10 +7,10 @@ public record PresenseEvent(
     String status) {
 
   public static PresenseEvent online(List<String> userIds) {
-    return new PresenseEvent(userIds, "USER_ONLINE");
+    return new PresenseEvent(userIds, "ONLINE_USERS");
   }
 
   public static PresenseEvent offline(List<String> userIds) {
-    return new PresenseEvent(userIds, "USER_OFFLINE");
+    return new PresenseEvent(userIds, "OFFLINE_USERS");
   }
 }
