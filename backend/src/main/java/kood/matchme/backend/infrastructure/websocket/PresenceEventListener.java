@@ -11,6 +11,7 @@ import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import kood.matchme.backend.application.port.in.connection.FriendsQueryUseCase;
+import kood.matchme.backend.application.port.out.PresencePort;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.websocket.payload.PresenseEvent;
@@ -20,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class PresenceEventListener {
+public class PresenceEventListener implements PresencePort {
 
   private final FriendsQueryUseCase friendsQueryUseCase;
   private final SimpMessagingTemplate messagingTemplate;
@@ -82,5 +83,13 @@ public class PresenceEventListener {
         .map(c -> c.initiatorId().equals(userId) ? c.receiverId() : c.initiatorId())
         .filter(onlineUsers::contains)
         .toList();
+  }
+
+  @Override
+  public void notifyFriend(Id<User> initiatorId, Id<User> acceptorId) {
+    messagingTemplate.convertAndSendToUser(
+        initiatorId.toString(),
+        PRESENCE_USER_ENDPOINT,
+        PresenseEvent.online(List.of(acceptorId.toString())));
   }
 }

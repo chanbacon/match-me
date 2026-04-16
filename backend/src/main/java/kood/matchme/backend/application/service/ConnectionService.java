@@ -10,6 +10,7 @@ import kood.matchme.backend.application.port.in.connection.FriendsQueryUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsRequestUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsUpdateUseCase;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
+import kood.matchme.backend.application.port.out.PresencePort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
 import kood.matchme.backend.domain.exception.AccessDenied;
 import kood.matchme.backend.domain.exception.AlreadyExists;
@@ -25,6 +26,7 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
 
   private final ConnectionRepositoryPort connectionRepository;
   private final UserRepositoryPort userRepository;
+  private final PresencePort presencePort;
 
   @Override
   public Connection create(Id<User> callerId, Connection.New newConnection) {
@@ -92,6 +94,11 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
         rejectedAt);
 
     connectionRepository.save(newConnection);
+
+    if (status == ConnectionStatus.Accepted) {
+      presencePort.notifyFriend(initiatorId, receiverId);
+    }
+
     return newConnection;
   }
 
