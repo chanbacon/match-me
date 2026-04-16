@@ -3,6 +3,7 @@ import type { User } from "../../shared/types/user";
 
 type AuthContextType = {
   me: User | undefined,
+  token: string | null,
   isAuthenticated: boolean,
   isLoading: boolean,
   login: (token: string) => Promise<void>,
