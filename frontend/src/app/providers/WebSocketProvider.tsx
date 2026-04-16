@@ -4,6 +4,7 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
 import { WebSocketContext } from "./WebSocketContext";
+import { useAuth } from "./AuthContext";
 
 type Props = {
   children: ReactNode;
@@ -13,11 +14,16 @@ export function WebSocketProvider({ children }: Props) {
   const clientRef = useRef<Client | null>(null);
   const [ isConnected, setIsConnected ] = useState(false);
   const [ onlineUsers, setOnlineUsers ] = useState<Set<string>>(new Set());
+  const { token } = useAuth();
 
   useEffect(() => {
+    if (!token) return;
     console.log("connecting websocket");
     clientRef.current = new Client({
       webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
       onConnect: () => {
         setIsConnected(true);
         console.log("connected");
@@ -33,7 +39,7 @@ export function WebSocketProvider({ children }: Props) {
         clientRef.current?.deactivate();
       }
     }
-  },[])
+  },[token])
 
   useEffect(() => {
     if (!clientRef.current || !isConnected) return;
