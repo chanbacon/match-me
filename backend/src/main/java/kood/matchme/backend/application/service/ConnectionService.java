@@ -96,7 +96,7 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
     connectionRepository.save(newConnection);
 
     if (status == ConnectionStatus.Accepted) {
-      presencePort.notifyFriend(initiatorId, receiverId);
+      presencePort.notifyOther(initiatorId, receiverId);
     }
 
     return newConnection;
