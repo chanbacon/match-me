@@ -93,9 +93,13 @@ public class ChatController {
               .map(m -> m.createdAt().toString())
               .orElse(null);
 
+          var otherUser = chat.participantIds().stream()
+              .filter(id -> !id.equals(callerId))
+              .findFirst().get();
+
           return new ChatPreviewResponse(
               chat.id().toString(),
-              otherUserId,
+              otherUser.id().toString(),
               lastMessageContent,
               lastMessageAt,
               false);
