@@ -19,6 +19,7 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import kood.matchme.backend.infrastructure.websocket.payload.PresenceStatus;
 import kood.matchme.backend.infrastructure.websocket.payload.PresenceSubscriptionRequest;
+import kood.matchme.backend.infrastructure.websocket.payload.PresenceSubscriptionResponse;
 import kood.matchme.backend.infrastructure.websocket.payload.PresenseEvent;
 
 @Slf4j
@@ -54,12 +55,27 @@ public class PresenceEventListener {
    */
   private final Map<Subject, Set<Watcher>> watchersBySubject = new ConcurrentHashMap<>();
 
+  /**
+   * Set of all users who are connected to the websocket
+   */
+  private final Set<String> onlineUsers = ConcurrentHashMap.newKeySet();
+
   @MessageMapping("/presence/subscribe")
   public void subscribe(
       @Payload PresenceSubscriptionRequest payload,
       Principal principal) {
 
-    var watcher = new Watcher(principal.getName());
+    var userId = principal.getName();
+    var online = payload.userIds().stream()
+        .filter(onlineUsers::contains)
+        .toList();
+
+    messagingTemplate.convertAndSendToUser(
+        userId,
+        PRESENCE_USER_ENDPOINT,
+        new PresenceSubscriptionResponse(online));
+
+    var watcher = new Watcher(userId);
     var subjects = payload.userIds().stream()
         .map(Subject::new)
         .collect(Collectors.toSet());
@@ -78,6 +94,7 @@ public class PresenceEventListener {
       return;
 
     var userId = principal.getName();
+    onlineUsers.add(userId);
     emitPresence(userId, PresenceStatus.ONLINE);
   }
 
@@ -88,6 +105,7 @@ public class PresenceEventListener {
       return;
 
     var userId = principal.getName();
+    onlineUsers.remove(userId);
     emitPresence(userId, PresenceStatus.OFFLINE);
 
     var watcher = new Watcher(userId);
