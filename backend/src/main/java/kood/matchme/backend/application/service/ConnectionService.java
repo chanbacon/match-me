@@ -92,6 +92,7 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
         rejectedAt);
 
     connectionRepository.save(newConnection);
+
     return newConnection;
   }
 

@@ -3,7 +3,8 @@ export type Chat = {
   otherUserId: string,
   lastMessage: string,
   lastMessageAt: string,
-  hasUnread: boolean
+  hasUnread: boolean,
+  otherUserName?: string
 }
 
 export type Message = {

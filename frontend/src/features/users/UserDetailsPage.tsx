@@ -10,6 +10,7 @@ import {
 } from "./userDetailsService";
 import type { ProfileData } from "../../shared/types/user";
 import "./UserDetailsPage.css";
+import { useWebSocket } from "../../app/providers/WebSocketContext";
 
 export default function UserDetailsPage() {
   const { userId } = useParams();
@@ -17,6 +18,7 @@ export default function UserDetailsPage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { clientRef, isConnected, onlineUsers, subscribeToPresence } = useWebSocket();
 
   useEffect(() => {
     async function loadUser() {
@@ -48,6 +50,13 @@ export default function UserDetailsPage() {
     loadUser();
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) return;
+    subscribeToPresence([userId]);
+  }, [userId]);
+
+  const isOnline = userId ? onlineUsers.has(userId) : false;
+ 
   if (isLoading) {
     return (
       <main className="user-details-page">
@@ -80,7 +89,12 @@ export default function UserDetailsPage() {
         <p className="user-details-page__badge">Profile</p>
         <div className="user-details-page__summary">
           <Avatar src={user.profilePictureUrl} alt={user.name} size={96} />
-          <div>
+          <div className="user-details-page__name-row">
+            <span 
+              className={`user-details-page__status ${isOnline
+              ? "user-details-page__status--online" 
+              : "user-details-page__status--offline"}`}
+            />
             <h1 className="user-details-page__title">{user.name}</h1>
           </div>
         </div>

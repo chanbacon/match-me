@@ -1,0 +1,16 @@
+.message-input {
+  padding: 10px;
+}
+
+.message-input__field {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 15px;
+  border: 1px solid #d1d5db;
+  outline: none;
+  font-size: 14px;
+}
+
+.message-input__field:focus {
+  border-color: #4f8cff;
+}
