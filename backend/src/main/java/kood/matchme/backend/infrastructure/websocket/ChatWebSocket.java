@@ -67,7 +67,8 @@ public class ChatWebSocket {
 
     var response = new TypingResponse(
         typingRequest.chatId(),
-        callerId.id().toString());
+        callerId.id().toString(),
+        typingRequest.isTyping());
 
     chat.participantIds().stream()
         .filter(id -> !id.equals(callerId))
