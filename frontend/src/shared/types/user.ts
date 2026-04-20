@@ -17,3 +17,7 @@ export type ProfileData = {
 export type UpdateProfileRequest = {
   aboutMe: string;
 };
+
+export type UpdateUserRequest = {
+  name: string;
+};

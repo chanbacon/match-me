@@ -4,6 +4,11 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { AuthContext } from "./AuthContext";
 import { useMe } from "../../shared/hooks/useMe";
+import {
+  clearStoredToken,
+  getStoredToken,
+  setStoredToken,
+} from "../../shared/auth/tokenStorage";
 
 type Props = {
   children: ReactNode;
@@ -11,19 +16,20 @@ type Props = {
 
 export function AuthProvider ({ children }: Props) {
   const queryClient = useQueryClient();
-  const { data: me, isLoading } = useMe();
+  const [ token, setToken ] = useState<string | null>(getStoredToken())
+  const { data: me, isLoading } = useMe(token);
   const isAuthenticated = !!me;
-  const [ token, setToken ] = useState<string | null>(localStorage.getItem("token"))
 
   async function login(token: string) {
     if (!token) return;
-    localStorage.setItem("token", token);
+    setStoredToken(token);
     setToken(token);
-    await queryClient.invalidateQueries({ queryKey: ["me"] });    
+    queryClient.removeQueries({ queryKey: ["me"] });
+    await queryClient.refetchQueries({ queryKey: ["me"], type: "active" });
   }
 
   function logout() {
-    localStorage.removeItem("token");
+    clearStoredToken();
     setToken(null);
     queryClient.clear();
   }
