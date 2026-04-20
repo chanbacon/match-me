@@ -162,6 +162,7 @@ public class SeederService implements SeedUsersUseCase {
     var email = name.toLowerCase()
         .replace(" ", ".")
         .replace("-", "_")
+        .replaceAll("[^a-zA-Z._]", "x")
         + "."
         + UUID.randomUUID().toString().split("-")[0]
         + "@"

@@ -4,11 +4,7 @@ public record PresenseEvent(
     String userId,
     String status) {
 
-  public static PresenseEvent online(String userId) {
-    return new PresenseEvent(userId, "USER_ONLINE");
-  }
-
-  public static PresenseEvent offline(String userId) {
-    return new PresenseEvent(userId, "USER_OFFLINE");
+  public static PresenseEvent of(String userId, PresenceStatus status) {
+    return new PresenseEvent(userId, status.toString());
   }
 }

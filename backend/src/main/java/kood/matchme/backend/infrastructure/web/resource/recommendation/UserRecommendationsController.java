@@ -23,6 +23,8 @@ import kood.matchme.backend.infrastructure.mapper.domain.RecommendationMapper;
 @RequiredArgsConstructor
 public class UserRecommendationsController {
 
+  private final int MAX_RECOMMENDATIONS_RETURNED = 10;
+
   private final RecommendationQueryUseCase recommendationService;
   private final RecommendationMapper mapper;
 
@@ -33,6 +35,7 @@ public class UserRecommendationsController {
     var id = Id.<User>of(auth.getPrincipal().toString());
     List<RecommendationResponse> recommendations = recommendationService.get(id)
         .parallelStream()
+        .limit(MAX_RECOMMENDATIONS_RETURNED)
         .map(mapper::toDto)
         .toList();
     return ResponseEntity.ok(recommendations);

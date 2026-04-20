@@ -14,8 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
-
+import kood.matchme.backend.application.port.in.chat.MarkChatAsReadUseCase;
 import kood.matchme.backend.application.port.in.chat.QueryChatUseCase;
 import kood.matchme.backend.application.port.in.chat.QueryMessageUseCase;
 import kood.matchme.backend.application.port.in.chat.StartChatUseCase;
@@ -31,8 +32,11 @@ import kood.matchme.backend.infrastructure.web.resource.Auth;
 public class ChatController {
 
   private final QueryChatUseCase queryChatService;
-  private final QueryMessageUseCase queryMessageUseCase;
+  private final MarkChatAsReadUseCase markChatAsReadUseCase;
   private final StartChatUseCase startChatUseCase;
+
+  private final QueryMessageUseCase queryMessageUseCase;
+
   private final ChatMapper chatMapper;
 
   @PostMapping
@@ -54,19 +58,27 @@ public class ChatController {
     return ResponseEntity.ok(dto);
   }
 
+  @PostMapping("/{chatId}/read")
+  public ResponseEntity<String> read(
+      @PathVariable String userId,
+      @PathVariable String chatId) {
+    var callerId = Auth.getId();
+    markChatAsReadUseCase.markAsRead(callerId, Id.of(chatId));
+    return ResponseEntity.ok().build();
+  }
+
   @GetMapping
   public ResponseEntity<List<ChatPreviewResponse>> getByUser(
       @PathVariable String userId,
-      @RequestParam String otherUserId) {
+      @RequestParam(required = false) String otherUserId) {
     var callerId = Auth.getId();
-    var targetId = Id.<User>of(otherUserId);
 
     var allChats = queryChatService.all(callerId);
 
     var chats = otherUserId == null
         ? allChats
         : allChats.stream()
-            .filter(c -> c.participantIds().contains(targetId))
+            .filter(c -> c.participantIds().contains(Id.<User>of(otherUserId)))
             .toList();
 
     var dtos = chats.stream()
@@ -81,9 +93,13 @@ public class ChatController {
               .map(m -> m.createdAt().toString())
               .orElse(null);
 
+          var otherUser = chat.participantIds().stream()
+              .filter(id -> !id.equals(callerId))
+              .findFirst().get();
+
           return new ChatPreviewResponse(
               chat.id().toString(),
-              otherUserId,
+              otherUser.id().toString(),
               lastMessageContent,
               lastMessageAt,
               false);
@@ -97,7 +113,7 @@ public class ChatController {
   public ResponseEntity<ChatResponse> getById(
       @PathVariable String userId,
       @PathVariable String chatId,
-      @RequestParam(defaultValue = "0") @Positive Integer page,
+      @RequestParam(defaultValue = "0") @PositiveOrZero Integer page,
       @RequestParam(defaultValue = "20") @Positive Integer size) {
     var callerId = Auth.getId();
     var chat = queryChatService.byId(callerId, Id.of(chatId));

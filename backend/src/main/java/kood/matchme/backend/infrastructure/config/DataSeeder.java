@@ -82,9 +82,14 @@ public class DataSeeder {
         .forEach(log::info);
 
     var fooUser = accountRepository.findByEmail(users.get(0).email())
-        .get().getUser();
+        .get().getUser()
+        .setName("Cat Sus");
     var barUser = accountRepository.findByEmail(users.get(1).email())
-        .get().getUser();
+        .get().getUser()
+        .setName("Cat Angy");
+    var bazUser = accountRepository.findByEmail(users.get(2).email())
+        .get().getUser()
+        .setName("Cat Anon");
 
     fooUser.setProfilePictureUri("cat-sus.png");
     barUser.setProfilePictureUri("cat-angy.png");
@@ -104,12 +109,23 @@ public class DataSeeder {
         .setId(UUID.randomUUID())
         .setGender(Gender.Female)
         .setLatitude(BigDecimal.valueOf(50))
-        .setLongitude(BigDecimal.valueOf(30))
+        .setLongitude(BigDecimal.valueOf(30.05))
         .setMusicGenres(List.of(MusicGenre.Jazz, MusicGenre.Classical, MusicGenre.Metal))
         .setRole(Role.Driver)
         .setTalkativeLevel(5)
         .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible))
         .setUser(barUser);
+
+    var bazBio = new BioEntity()
+        .setId(UUID.randomUUID())
+        .setGender(Gender.Male)
+        .setLatitude(BigDecimal.valueOf(50.1))
+        .setLongitude(BigDecimal.valueOf(30))
+        .setMusicGenres(List.of(MusicGenre.Classical, MusicGenre.Metal))
+        .setRole(Role.Both)
+        .setTalkativeLevel(4)
+        .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible, TravelPattern.EventBased))
+        .setUser(bazUser);
 
     var fooPreference = new PreferenceEntity()
         .setId(UUID.randomUUID())
@@ -125,13 +141,23 @@ public class DataSeeder {
         .setRole(Role.Both)
         .setUser(barUser);
 
+    var bazPreference = new PreferenceEntity()
+        .setId(UUID.randomUUID())
+        .setGenders(List.of(Gender.Male))
+        .setRadius(140)
+        .setRole(Role.Both)
+        .setUser(bazUser);
+
     fooUser.setBio(fooBio);
     fooUser.setPreference(fooPreference);
     barUser.setBio(barBio);
     barUser.setPreference(barPreference);
+    bazUser.setBio(bazBio);
+    bazUser.setPreference(bazPreference);
 
     userRepository.save(fooUser);
     userRepository.save(barUser);
+    userRepository.save(bazUser);
 
     var connectionFooBar = new ConnectionEntity()
         .setId(UUID.randomUUID())

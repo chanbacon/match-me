@@ -1,25 +1,30 @@
 import type { Message } from "../chatTypes";
 import { MessageList } from "./MessageList";
 import { MessageInput } from "./MessageInput";
+import "./ChatWindow.css";
 
 interface Props {
   activeChatId: string | null,
+  meId: string | undefined,
   messages: Message[],
   onSendMessage: (content: string) => void,
   onRetry: (messageId: string) => void
   onTyping: () => void
-  isTyping: boolean;
+  isOtherUserTyping: boolean;
 }  
 
-export default function ChatWindow( { activeChatId, messages, onSendMessage, onRetry, onTyping, isTyping }: Props) {
+export default function ChatWindow( { activeChatId, meId, messages, onSendMessage, onRetry, onTyping, isOtherUserTyping }: Props) {
   if (!activeChatId) {
-    return <div>Choose a chat to display messages</div>
+    return (
+      <div className="chat-window__empty">
+        Choose a chat to display messages
+      </div>
+    );
   } 
   return (
-    <div>
-      <MessageList messages={messages} onRetry={onRetry}/>
-      {isTyping && <div>Typing...</div>}
-      <MessageInput onSendMessage={onSendMessage} onTyping={onTyping}/>
+    <div className="chat-window">
+      <MessageList className="message-list" messages={messages} meId={meId} onRetry={onRetry} isOtherUserTyping={isOtherUserTyping}/>
+      <MessageInput className="message-input" onSendMessage={onSendMessage} onTyping={onTyping}/>
     </div>
   )
 }

@@ -34,7 +34,7 @@ public class RecommendationService implements RecommendationQueryUseCase {
 
   @Override
   public List<MatchResult> get(Id<User> userId) {
-    var userIds = userRepository.findAllIds();
+    var userIds = userRepository.findAllNotConnected(userId);
 
     var scores = userIds.parallelStream()
         .flatMap(otherId -> getMatchScoreBetween(userId, otherId)

@@ -72,6 +72,27 @@
   text-decoration: underline;
 }
 
+.user-details-page__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-details-page__status {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.user-details-page__status--online {
+  background-color: green;
+}
+
+.user-details-page__status--offline {
+  background-color: red;
+}
+
 @media (max-width: 640px) {
   .user-details-page {
     padding: 28px 16px;
