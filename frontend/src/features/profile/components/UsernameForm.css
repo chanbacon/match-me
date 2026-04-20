@@ -1,0 +1,77 @@
+.username-form {
+  display: grid;
+  gap: 14px;
+}
+
+.username-form__header {
+  display: grid;
+  gap: 6px;
+}
+
+.username-form__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2563eb;
+  letter-spacing: 0.04em;
+}
+
+.username-form__title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #111827;
+}
+
+.username-form__description {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.username-form__field {
+  display: grid;
+  gap: 8px;
+}
+
+.username-form__field-meta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.username-form__count {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.username-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.username-form__message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.username-form__message--success {
+  color: #15803d;
+}
+
+.username-form__message--error {
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .username-form__actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

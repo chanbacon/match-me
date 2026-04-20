@@ -7,14 +7,20 @@ import {
 } from "./recommendationsService";
 
 import Loader from "../../shared/ui/Loader";
+import { useAuth } from "../../app/providers/AuthContext";
 import "./RecommendationsPage.css";
 
-const DISMISSED_RECOMMENDATIONS_KEY = "dismissedRecommendationIds";
-const SENT_REQUEST_RECOMMENDATIONS_KEY = "sentRequestRecommendationIds";
+function getDismissedRecommendationsKey(userId: string) {
+  return `dismissedRecommendationIds:${userId}`;
+}
 
-function getDismissedRecommendationIds(): string[] {
+function getSentRequestsKey(userId: string) {
+  return `sentRequestRecommendationIds:${userId}`;
+}
+
+function getDismissedRecommendationIds(userId: string): string[] {
   try {
-    const stored = localStorage.getItem(DISMISSED_RECOMMENDATIONS_KEY);
+    const stored = localStorage.getItem(getDismissedRecommendationsKey(userId));
     if (!stored) return [];
     const parsed = JSON.parse(stored);
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
@@ -23,13 +29,13 @@ function getDismissedRecommendationIds(): string[] {
   }
 }
 
-function saveDismissedRecommendationIds(ids: string[]) {
-  localStorage.setItem(DISMISSED_RECOMMENDATIONS_KEY, JSON.stringify(ids));
+function saveDismissedRecommendationIds(userId: string, ids: string[]) {
+  localStorage.setItem(getDismissedRecommendationsKey(userId), JSON.stringify(ids));
 }
 
-function getSentRequestRecommendationIds(): string[] {
+function getSentRequestRecommendationIds(userId: string): string[] {
   try {
-    const stored = localStorage.getItem(SENT_REQUEST_RECOMMENDATIONS_KEY);
+    const stored = localStorage.getItem(getSentRequestsKey(userId));
     if (!stored) return [];
     const parsed = JSON.parse(stored);
     return Array.isArray(parsed)
@@ -40,25 +46,28 @@ function getSentRequestRecommendationIds(): string[] {
   }
 }
 
-function saveSentRequestRecommendationIds(ids: string[]) {
-  localStorage.setItem(SENT_REQUEST_RECOMMENDATIONS_KEY, JSON.stringify(ids));
+function saveSentRequestRecommendationIds(userId: string, ids: string[]) {
+  localStorage.setItem(getSentRequestsKey(userId), JSON.stringify(ids));
 }
 
 export default function RecommendationsPage() {
   const [recommendations, setRecommendations] = useState<RecommendationUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { me, isLoading: isAuthLoading } = useAuth();
+  const currentUserId = me?.id ?? "";
 
   useEffect(() => {
+    if (isAuthLoading || !currentUserId) return;
     loadRecommendations();
-  }, []);
+  }, [currentUserId, isAuthLoading]);
 
   async function loadRecommendations() {
     try {
       setIsLoading(true);
 
       const data = await getRecommendations();
-      const dismissedIds = new Set(getDismissedRecommendationIds());
-      const sentRequestIds = new Set(getSentRequestRecommendationIds());
+      const dismissedIds = new Set(getDismissedRecommendationIds(currentUserId));
+      const sentRequestIds = new Set(getSentRequestRecommendationIds(currentUserId));
       const visibleRecommendations = data.filter(
         (recommendation) =>
           !dismissedIds.has(recommendation.id)
@@ -78,9 +87,9 @@ export default function RecommendationsPage() {
     try {
       await sendConnectionRequest(receiverId);
       const nextSentRequestIds = Array.from(
-        new Set([...getSentRequestRecommendationIds(), receiverId])
+        new Set([...getSentRequestRecommendationIds(currentUserId), receiverId])
       );
-      saveSentRequestRecommendationIds(nextSentRequestIds);
+      saveSentRequestRecommendationIds(currentUserId, nextSentRequestIds);
       setRecommendations((prev) =>
         prev.filter((recommendation) => recommendation.id !== receiverId)
       );
@@ -91,15 +100,15 @@ export default function RecommendationsPage() {
 
   function handleDismiss(userId: string) {
     const nextDismissedIds = Array.from(
-      new Set([...getDismissedRecommendationIds(), userId])
+      new Set([...getDismissedRecommendationIds(currentUserId), userId])
     );
-    saveDismissedRecommendationIds(nextDismissedIds);
+    saveDismissedRecommendationIds(currentUserId, nextDismissedIds);
     setRecommendations((prev) =>
       prev.filter((recommendation) => recommendation.id !== userId)
     );
   }
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <main className="recommendations-page">
         <div className="recommendations-page__loading">

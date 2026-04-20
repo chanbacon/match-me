@@ -1,5 +1,10 @@
 import apiClient from "../../shared/api/apiClient";
-import type { ProfileData, UpdateProfileRequest } from "../../shared/types/user";
+import type {
+  ProfileData,
+  UpdateProfileRequest,
+  UpdateUserRequest,
+  User,
+} from "../../shared/types/user";
 
 export type CityData = {
   id: string;
@@ -31,6 +36,11 @@ export async function updateMyProfile(
   data: UpdateProfileRequest
 ): Promise<ProfileData> {
   const res = await apiClient.patch<ProfileData>("/me/profile", data);
+  return res.data;
+}
+
+export async function updateMyUser(data: UpdateUserRequest): Promise<User> {
+  const res = await apiClient.patch<User>("/me", data);
   return res.data;
 }
 

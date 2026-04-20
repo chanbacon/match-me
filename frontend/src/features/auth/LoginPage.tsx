@@ -23,7 +23,7 @@ export default function LoginPage() {
       const res = await authService.login(email, password);
       console.log(res);
 
-      login(res.accessToken);    
+      await login(res.accessToken);    
       navigate("/recommendations");   
       
     } catch (err) {

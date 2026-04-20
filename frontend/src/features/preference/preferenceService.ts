@@ -1,4 +1,5 @@
 import apiClient from "../../shared/api/apiClient";
+import { getStoredToken } from "../../shared/auth/tokenStorage";
 import type {
   PreferenceData,
   CreatePreferenceRequest,
@@ -6,7 +7,7 @@ import type {
 } from "../../shared/types/preference";
 
 function getUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
+  const token = getStoredToken();
 
   if (!token) {
     throw new Error("Missing authentication token");
