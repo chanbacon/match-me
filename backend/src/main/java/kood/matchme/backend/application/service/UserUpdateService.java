@@ -5,6 +5,7 @@ import kood.matchme.backend.application.port.out.UserRepositoryPort;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
+import kood.matchme.backend.domain.model.view.UserView;
 import lombok.RequiredArgsConstructor;
 
 @DomainService
@@ -14,7 +15,7 @@ public class UserUpdateService implements UserUpdateUseCase {
   private final UserRepositoryPort userRepository;
 
   @Override
-  public User update(Id<User> callerId, User.Partial partialUser) {
+  public UserView update(Id<User> callerId, User.Partial partialUser) {
     var user = userRepository.findById(callerId)
         .orElseThrow(() -> new NotFound("User"));
 
@@ -29,7 +30,8 @@ public class UserUpdateService implements UserUpdateUseCase {
         user.connections());
 
     userRepository.save(updated);
-    return updated;
+
+    return UserView.UserDetailsView.of(updated);
   }
 
 }

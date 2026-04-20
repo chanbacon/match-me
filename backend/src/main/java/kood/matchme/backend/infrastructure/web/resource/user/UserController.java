@@ -19,9 +19,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.in.user.UserQueryUseCase;
+import kood.matchme.backend.application.port.in.user.UserUpdateUseCase;
 import kood.matchme.backend.application.service.ProfilePictureService;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.exception.UploadFailed;
+import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.view.UserView.UserDetailsView;
 import kood.matchme.backend.infrastructure.mapper.domain.UserMapper;
@@ -36,6 +38,7 @@ public class UserController {
 
   private final ProfilePictureService profilePictureService;
   private final UserQueryUseCase userQueryService;
+  private final UserUpdateUseCase userUpdateUseCase;
   private final UserMapper mapper;
 
   private static final Set<MediaType> ALLOWED_CONTENT_TYPES = List.of(
@@ -48,6 +51,17 @@ public class UserController {
       @PathVariable String id) {
     var callerId = Auth.getId();
     var user = userQueryService.byId(callerId, Id.of(id));
+    var dto = mapper.toDto(user);
+    return ResponseEntity.ok(dto);
+  }
+
+  @PatchMapping("/{userId}")
+  public ResponseEntity<UserResponse> patch(
+      @PathVariable String userId,
+      @RequestBody UpdateUsernameRequest body) {
+    var callerId = Auth.getId();
+    var partial = new User.Partial(Optional.ofNullable(body.name()), Optional.empty());
+    var user = userUpdateUseCase.update(callerId, partial);
     var dto = mapper.toDto(user);
     return ResponseEntity.ok(dto);
   }
