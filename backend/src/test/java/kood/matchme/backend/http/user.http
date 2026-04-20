@@ -33,6 +33,16 @@ Content-Type: image/jpeg
 ------WebKitFormBoundary7MA4YWxkTrZu0gW--
 ###
 
+# @name updateName
+PATCH {{api}}/me
+Authorization: Bearer {{jwt}}
+Content-Type: application/json
+
+{
+  "name": "John Wick"
+}
+###
+
 @id = {{post_picture.response.body.$}}
 
 GET {{api}}/images/{{id}}

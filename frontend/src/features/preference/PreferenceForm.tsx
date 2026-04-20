@@ -14,8 +14,6 @@ type Props = {
 
 const genders: Gender[] = ["Male", "Female", "Other"];
 const roles: Role[] = ["Driver", "Passenger", "Both"];
-const radiusOptions = [0, 1, 2, 3, 4, 5];
-const talkativeLevelOptions = [0, 1, 2, 3, 4, 5, 6, 7];
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -38,7 +36,7 @@ export default function PreferenceForm({ preference, onSave }: Props) {
     setForm({
       genders: preference.genders,
       role: preference.role,
-      radius: clamp(preference.radius, 0, 5),
+      radius: clamp(preference.radius, 0, 100),
       talkativeLevel: clamp(preference.talkativeLevel, 0, 7),
     });
   }, [preference]);
@@ -147,60 +145,26 @@ export default function PreferenceForm({ preference, onSave }: Props) {
               Maximum radius in kilometers
             </h3>
             <p className="preference-form__section-description">
-              Set the maximum distance for your match recommendations.
+              Set the maximum distance for your match recommendations, from 0
+              to 100 km.
             </p>
           </div>
 
-          <div className="preference-form__choice-grid">
-            {radiusOptions.map((radius) => (
-              <button
-                key={radius}
-                type="button"
-                className={`preference-form__choice ${
-                  form.radius === radius ? "preference-form__choice--active" : ""
-                }`}
-                onClick={() =>
-                  setForm((prev) => ({
-                    ...prev,
-                    radius,
-                  }))
-                }
-              >
-                <span className="preference-form__choice-title">{radius}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="preference-form__section">
-          <div className="preference-form__section-header">
-            <h3 className="preference-form__section-title">Talkative level</h3>
-            <p className="preference-form__section-description">
-              Choose how talkative you would prefer your match to be.
-            </p>
-          </div>
-
-          <div className="preference-form__choice-grid preference-form__choice-grid--compact">
-            {talkativeLevelOptions.map((level) => (
-              <button
-                key={level}
-                type="button"
-                className={`preference-form__choice preference-form__choice--compact ${
-                  form.talkativeLevel === level
-                    ? "preference-form__choice--active"
-                    : ""
-                }`}
-                onClick={() =>
-                  setForm((prev) => ({
-                    ...prev,
-                    talkativeLevel: level,
-                  }))
-                }
-              >
-                <span className="preference-form__choice-title">{level}</span>
-              </button>
-            ))}
-          </div>
+          <input
+            className="preference-form__input"
+            type="number"
+            min={0}
+            max={100}
+            step={1}
+            value={form.radius}
+            onKeyDown={(e) => e.preventDefault()}
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                radius: clamp(Number(e.target.value), 0, 100),
+              }))
+            }
+          />
         </section>
       </div>
 

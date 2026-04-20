@@ -10,32 +10,21 @@ import {
 import { getChatByOtherUserId, createChat } from "../chat/chatService";
 
 import Loader from "../../shared/ui/Loader";
+import { useAuth } from "../../app/providers/AuthContext";
 import "./ConnectionsPage.css";
-
-function getCurrentUserIdFromToken(): string {
-  const token = localStorage.getItem("token");
-
-  if (!token) return "";
-
-  try {
-    const payload = token.split(".")[1];
-    const decoded = JSON.parse(atob(payload));
-    return decoded.sub ?? "";
-  } catch {
-    return "";
-  }
-}
 
 export default function ConnectionsPage() {
   const [connections, setConnections] = useState<ConnectionCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const currentUserId = getCurrentUserIdFromToken();
+  const { me, isLoading: isAuthLoading } = useAuth();
+  const currentUserId = me?.id ?? "";
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (isAuthLoading) return;
     loadConnections();
-  }, []);
+  }, [currentUserId, isAuthLoading]);
 
   async function loadConnections() {
     try {
@@ -76,7 +65,7 @@ export default function ConnectionsPage() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <main className="connections-page">
         <div className="connections-page__loading">
@@ -111,7 +100,7 @@ export default function ConnectionsPage() {
             <ConnectionCard
               key={connection.id}
               connection={connection}
-              currentUserId={currentUserId || "me"}
+              currentUserId={currentUserId}
               onDisconnect={handleDisconnect}
               onOpenChat={handleOpenChat}
             />

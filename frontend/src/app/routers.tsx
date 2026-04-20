@@ -12,6 +12,7 @@ import RecommendationsPage from "../features/recommendations/RecommendationsPage
 import ConnectionsPage from "../features/connections/ConnectionsPage";
 import ConnectionRequestPage from "../features/connections/ConnectionRequestPage";
 import ChatPage from "../features/chat/ChatPage";
+import UserDetailsPage from "../features/users/UserDetailsPage";
 import NotFoundPage from "../features/pages/NotFoundPage";
 
 export const router = createBrowserRouter([
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
               { path: "recommendations", element: <RecommendationsPage /> },
               { path: "connections", element: <ConnectionsPage /> },
               { path: "connection-requests", element: <ConnectionRequestPage /> },
+              { path: "users/:userId", element: <UserDetailsPage /> },
               { path: "chats", element: <ChatPage /> },
             ],
           },

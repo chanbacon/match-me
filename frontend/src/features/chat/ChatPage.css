@@ -1,0 +1,28 @@
+.chat-page {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.chat-page__sidebar {
+  border-right: 1px solid #e5e7eb;
+  width: 250px;
+  min-width: 200px;
+  max-width: 350px;
+  overflow-y: auto;
+}
+
+.chat-page__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;  
+  min-width: 0;
+}
+
+.chat-page__error {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #dc2626;
+}

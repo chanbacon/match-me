@@ -1,4 +1,5 @@
-import type { Chat } from "../chatTypes"
+import type { Chat } from "../chatTypes";
+import "./ChatList.css";
 
 interface Props { 
   chats: Chat[],
@@ -9,26 +10,29 @@ interface Props {
 
 export default function ChatList( {chats, activeChatId, onlineUsers, onSelectChat}: Props) {
   return (  
-    <div>
+    <div className="chat-list">
       {chats.map(chat => {
+        const isActive = chat.id === activeChatId;
         const isOnline = onlineUsers.has(chat.otherUserId);
         return (
-        <div key={chat.id} className={chat.id === activeChatId ? "chat active" : "chat"} onClick={() => onSelectChat(chat.id)}>
-          <div>
-            <span>{chat.otherUserId}</span>
-            <span style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              display: "inline-block",
-              marginLeft: 6,
-              backgroundColor: isOnline ? "green" : "red",
-            }}></span>
-          </div>
-          <div>{chat.lastMessage}</div>
-          <div>{chat.lastMessageAt}</div>
-        </div>
-      )})}
+          <button 
+            key={chat.id} 
+            type="button"
+            className={`chat-list__item ${isActive ? "chat-list__item--active" : ""}`}
+            onClick={() => onSelectChat(chat.id)}
+          >
+            <div className="chat-list__top">
+              <div className="chat-list__user">
+                <span 
+                  className={`chat-list__status ${isOnline ? "chat-list__status--online" : "chat-list__status--offline"}`}
+                />
+                <span className="chat-list__name">{chat.otherUserName}</span>
+              </div>
+              {chat.hasUnread && <span className="chat-list__unread" />}
+            </div>
+          </button>
+        )
+      })}
     </div>
   )
 }

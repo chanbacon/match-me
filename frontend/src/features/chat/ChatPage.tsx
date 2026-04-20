@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 
 import type { Chat, Message } from "./chatTypes";
@@ -7,9 +7,11 @@ import ChatWindow from "./components/ChatWindow";
 import * as chatService from "./chatService";
 import { useWebSocket } from "../../app/providers/WebSocketContext";
 import { useMe } from "../../shared/hooks/useMe";
+import "./ChatPage.css"
+import { getUserById } from "../connections/connectionsService";
 
 export default function ChatPage() {
-  const { clientRef, isConnected, onlineUsers } = useWebSocket();
+  const { clientRef, isConnected, onlineUsers, subscribeToPresence } = useWebSocket();
   const { data: me } = useMe();
   const timeoutRef = useRef<number | null>(null);
   const [ chats, setChats ] = useState<Chat[]>([]);
@@ -30,9 +32,23 @@ export default function ChatPage() {
   useEffect(() => {
     async function fetchChats() {
       try {
-        const fetchedChats = await chatService.getChats();
+        const res = await chatService.getChats();
+        const mapped = await Promise.all(
+          res.map(async (chat) => {
+            const otherUserId = chat.otherUserId;
+            const user = await getUserById(otherUserId); 
+            return {
+              id: chat.id,
+              otherUserId,
+              otherUserName: user.name,
+              lastMessage: chat.lastMessage,
+              lastMessageAt: chat.lastMessageAt,
+              hasUnread: chat.hasUnread,
+            };
+          })
+        );
         setError(null);
-        setChats(fetchedChats);
+        setChats(mapped);
       } catch (err) {
         setChats([]);
         if (err instanceof Error) {
@@ -71,7 +87,6 @@ export default function ChatPage() {
 
   useEffect(() => {
     if (!isConnected || !clientRef.current || !me) return;
-    console.log("connected to websocket");    
     const messageSub = clientRef.current.subscribe("/user/queue/messages", (message) => {
       const incomingMessage = JSON.parse(message.body);
       if (incomingMessage.chatId === activeChatId) {
@@ -91,28 +106,60 @@ export default function ChatPage() {
           }
           return updated;
         });
-      } 
+      }
 
-      setChats(prev => sortChats(
-        prev.map(chat => {
-          if (chat.id === incomingMessage.chatId) {
-            return { 
-              ...chat, 
-              lastMessage: incomingMessage.content, 
+      setChats(prev => {
+        const exists = prev.some(chat => chat.id === incomingMessage.chatId);
+        let updatedChats;
+        if (!exists) {
+          updatedChats = [
+            ...prev,
+            {
+              id: incomingMessage.chatId,
+              otherUserId: incomingMessage.senderId === me.id ? incomingMessage.receiverId : incomingMessage.senderId,
+              lastMessage: incomingMessage.content,
               lastMessageAt: incomingMessage.createdAt,
-              hasUnread: incomingMessage.chatId !== activeChatId, 
-            };
-          }
-          return chat;
-        })
-      ))
-    });
+              hasUnread: true,
+            }
+          ];
+        } else {
+          updatedChats = prev.map(chat => {
+            if (chat.id === incomingMessage.chatId) {
+              return { 
+                ...chat, 
+                lastMessage: incomingMessage.content, 
+                lastMessageAt: incomingMessage.createdAt,
+                hasUnread: incomingMessage.chatId !== activeChatId, 
+              };
+            }
+            return chat;
+          });
+        }
+        return sortChats(updatedChats);
+      });
+    })
 
     const typingSub = clientRef.current.subscribe("/user/queue/typing", (message) => {
       const data = JSON.parse(message.body);
       if (data.chatId !== activeChatId) return;
-      if (data.senderId === me.id) return;
-      setIsOtherUserTyping(data.isTyping);
+      if (data.userId === me.id) return;
+      if (data.isTyping) {
+        setIsOtherUserTyping(true);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+        timeoutRef.current = setTimeout(() => {
+          setIsOtherUserTyping(false);
+        }, 2000);
+      } else {
+        setIsOtherUserTyping(false);
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+          timeoutRef.current = null;
+        }
+      }
+      
+      console.log("typing event", data);
     })
     
     return () => {
@@ -129,17 +176,14 @@ export default function ChatPage() {
     }
   }, [])
 
+  const chatUserIds = useMemo(() => {
+    return chats.map(chat => chat.otherUserId);
+  }, [chats]);
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      setIsOtherUserTyping(true);
-
-      setTimeout(() => {
-        setIsOtherUserTyping(false);
-      }, 2000);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [activeChatId]);
+    if (!chatUserIds.length) return;
+    subscribeToPresence(chatUserIds);
+  }, [chatUserIds]);
 
   async function handleSelectChat(chatId: string) {
     setActiveChatId(chatId);
@@ -149,16 +193,16 @@ export default function ChatPage() {
           { ...chat, hasUnread: false } : chat
       )
     )
-    // try {
-    //   await chatService.markChatAsRead(chatId);
-    //   setError(null);
-    // } catch (err) {
-    //   if (err instanceof Error) {
-    //     setError(err.message);
-    //   } else {
-    //     setError("Something went wrong");
-    //   }
-    // }
+    try {
+      await chatService.markChatAsRead(chatId);
+      setError(null);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong");
+      }
+    }
   }
 
   async function handleSendMessage(content: string) {
@@ -245,7 +289,7 @@ export default function ChatPage() {
       clearTimeout(timeoutRef.current);
     }
     timeoutRef.current = setTimeout(() => {
-      if (!chatId) return;
+      if (chatId !== activeChatId) return;
       setIsTyping(false);
       sendTyping(false);
     }, 2000 )
@@ -279,12 +323,12 @@ export default function ChatPage() {
     
   return (
     <div className="chat-page">
-      {error && <div className="error">{error}</div>}
-      <div className="chat-list">
+      {error && <div className="chat-page__error">{error}</div>}
+      <div className="chat-page__sidebar">
         <ChatList chats={chats} activeChatId={activeChatId} onlineUsers={onlineUsers} onSelectChat={handleSelectChat}/>
       </div>
-      <div className="chat-window">
-        <ChatWindow activeChatId={activeChatId} messages={messages} onSendMessage={handleSendMessage} onRetry={handleRetry} onTyping={handleTyping} isTyping={isOtherUserTyping}/>
+      <div className="chat-page__main">
+        <ChatWindow activeChatId={activeChatId} meId={me?.id} messages={messages} onSendMessage={handleSendMessage} onRetry={handleRetry} onTyping={handleTyping} isOtherUserTyping={isOtherUserTyping}/>
       </div>
     </div>
   )

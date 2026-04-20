@@ -4,7 +4,8 @@ import { Client } from "@stomp/stompjs"
 type WebSocketContextType = {
   clientRef: React.RefObject<Client | null>,
   isConnected: boolean,
-  onlineUsers: Set<string>
+  onlineUsers: Set<string>,
+  subscribeToPresence: (userIds: string[]) => void;
 }
 
 export const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);

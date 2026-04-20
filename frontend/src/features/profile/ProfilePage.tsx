@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import AvatarUpload from "./components/AvatarUpload";
 import ProfileForm from "./components/ProfileForm";
+import UsernameForm from "./components/UsernameForm";
 
 import BioForm from "../bio/BioForm";
 import {
@@ -21,6 +22,7 @@ import {
   getMyProfile,
   createMyProfile,
   updateMyProfile,
+  updateMyUser,
   uploadMyAvatar,
   deleteMyAvatar,
   getCities,
@@ -28,7 +30,11 @@ import {
 } from "./profileService";
 
 import type { BioData, CreateBioRequest } from "../../shared/types/bio";
-import type { ProfileData, UpdateProfileRequest } from "../../shared/types/user";
+import type {
+  ProfileData,
+  UpdateProfileRequest,
+  UpdateUserRequest,
+} from "../../shared/types/user";
 import type {
   PreferenceData,
   CreatePreferenceRequest,
@@ -66,6 +72,12 @@ export default function ProfilePage() {
 
   useEffect(() => {
     async function load() {
+      setIsLoading(true);
+      setBio(null);
+      setProfile(null);
+      setPreference(null);
+      setProfileError(null);
+
       try {
         const results = await Promise.allSettled([
           getUserBio(),
@@ -108,7 +120,7 @@ export default function ProfilePage() {
     }
 
     load();
-  }, []);
+  }, [me?.id]);
 
   async function handleBioSave(data: CreateBioRequest) {
     try {
@@ -174,6 +186,16 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleUserSave(data: UpdateUserRequest) {
+    try {
+      await updateMyUser(data);
+      await syncCurrentUser();
+    } catch (error) {
+      console.error("Failed to update user name", error);
+      throw error;
+    }
+  }
+
   async function handleAvatarUpload(file: File) {
     try {
       await uploadMyAvatar(file);
@@ -225,6 +247,10 @@ export default function ProfilePage() {
           onUpload={handleAvatarUpload}
           onRemove={handleAvatarRemove}
         />
+
+        <Card>
+          <UsernameForm name={me?.name ?? ""} onSave={handleUserSave} />
+        </Card>
 
         <Card>
           {profile ? (

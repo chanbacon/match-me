@@ -4,6 +4,7 @@ import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
 import { WebSocketContext } from "./WebSocketContext";
+import { useAuth } from "./AuthContext";
 
 type Props = {
   children: ReactNode;
@@ -13,11 +14,17 @@ export function WebSocketProvider({ children }: Props) {
   const clientRef = useRef<Client | null>(null);
   const [ isConnected, setIsConnected ] = useState(false);
   const [ onlineUsers, setOnlineUsers ] = useState<Set<string>>(new Set());
+  const { token } = useAuth();
+  const [ subscribedIds, setSubscribedIds ] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    if (!token) return;
     console.log("connecting websocket");
     clientRef.current = new Client({
       webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
       onConnect: () => {
         setIsConnected(true);
         console.log("connected");
@@ -33,32 +40,43 @@ export function WebSocketProvider({ children }: Props) {
         clientRef.current?.deactivate();
       }
     }
-  },[])
+  },[token])
 
   useEffect(() => {
     if (!clientRef.current || !isConnected) return;
-    const subscription = clientRef.current.subscribe("/topic/presence", (message) => {
+    const subscription = clientRef.current.subscribe("/user/queue/presence", (message) => {
       const event = JSON.parse(message.body);
-      if (event.type === "USER_ONLINE") {
-        setOnlineUsers(prev => {
-          const next = new Set(prev);
-          next.add(event.userId);
-          return next;
-        });
-      }
-      if (event.type === "USER_OFFLINE") {
-        setOnlineUsers(prev => {
-          const next = new Set(prev);
-          next.delete(event.userId);
-          return next;
-        })
-      }
-    });
+      setOnlineUsers(prev => {
+        if (event.userIds) {
+          return new Set (event.userIds);
+        }
+        const next = new Set(prev);
+        if (event.status === "USER_ONLINE") next.add(event.userId);
+        if (event.status === "USER_OFFLINE") next.delete(event.userId);
+        return next;     
+      });
+    })
     return () => subscription.unsubscribe();
   },[isConnected])
 
+  const subscribeToPresence = (userIds: string[]) => {  
+    setSubscribedIds(prev => {
+      const next = new Set(prev);
+      userIds.forEach(id => next.add(id));
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!isConnected || !clientRef.current) return;
+      clientRef.current?.publish({
+        destination: "/app/presence/subscribe",
+        body: JSON.stringify({ userIds: Array.from(subscribedIds) })
+      });
+    }, [subscribedIds, isConnected]);
+
   return (
-    <WebSocketContext.Provider value={{ clientRef, isConnected, onlineUsers}}>
+    <WebSocketContext.Provider value={{ clientRef, isConnected, onlineUsers, subscribeToPresence}}>
       {children}
     </ WebSocketContext.Provider>
   )

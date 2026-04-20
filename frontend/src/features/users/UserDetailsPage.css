@@ -1,0 +1,106 @@
+.user-details-page {
+  display: grid;
+  gap: 28px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.user-details-page__hero,
+.user-details-page__card,
+.user-details-page__empty {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 22px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  padding: 28px;
+}
+
+.user-details-page__summary {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.user-details-page__badge {
+  margin: 0 0 14px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.user-details-page__title {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+}
+
+.user-details-page__description,
+.user-details-page__card p,
+.user-details-page__empty p {
+  color: #475569;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.user-details-page__card h2,
+.user-details-page__empty h1 {
+  margin: 0 0 12px;
+  color: #0f172a;
+}
+
+.user-details-page__loading {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  min-height: 320px;
+  color: #475569;
+}
+
+.user-details-page__link {
+  display: inline-flex;
+  margin-top: 14px;
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.user-details-page__link:hover {
+  text-decoration: underline;
+}
+
+.user-details-page__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-details-page__status {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.user-details-page__status--online {
+  background-color: green;
+}
+
+.user-details-page__status--offline {
+  background-color: red;
+}
+
+@media (max-width: 640px) {
+  .user-details-page {
+    padding: 28px 16px;
+  }
+
+  .user-details-page__hero,
+  .user-details-page__card,
+  .user-details-page__empty {
+    padding: 22px;
+  }
+}

@@ -1,5 +1,6 @@
 import "./RecommendationCard.css";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { RecommendationUser } from "../recommendationsService";
 
 import Card from "../../../shared/ui/Card";
@@ -48,7 +49,14 @@ export default function RecommendationsCard({
           />
 
           <div className="recommendation-card__info">
-            <h3 className="recommendation-card__name">{recommendation.name}</h3>
+            <h3 className="recommendation-card__name">
+              <Link
+                className="recommendation-card__profile-link"
+                to={`/users/${recommendation.id}`}
+              >
+                {recommendation.name}
+              </Link>
+            </h3>
             <p className="recommendation-card__subtitle">
               Suggested match for your ride-sharing preferences
             </p>
