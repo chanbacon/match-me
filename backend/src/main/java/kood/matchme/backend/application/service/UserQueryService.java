@@ -3,6 +3,7 @@ package kood.matchme.backend.application.service;
 import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.in.user.UserQueryUseCase;
+import kood.matchme.backend.application.port.out.AccountRepositoryPort;
 import kood.matchme.backend.application.port.out.ConnectionRepositoryPort;
 import kood.matchme.backend.application.port.out.UserRepositoryPort;
 import kood.matchme.backend.domain.exception.NotFound;
@@ -17,6 +18,7 @@ import kood.matchme.backend.domain.model.view.UserView.*;
 public class UserQueryService implements UserQueryUseCase {
 
   private final UserRepositoryPort userRepository;
+  private final AccountRepositoryPort accountRepository;
   private final ConnectionRepositoryPort connectionRepository;
   private final RecommendationService recommendationService;
 
@@ -26,8 +28,12 @@ public class UserQueryService implements UserQueryUseCase {
         .orElseThrow(() -> new NotFound("User"));
 
     // query self
-    if (callerId.equals(userId))
-      return UserDetailsView.of(user);
+    if (callerId.equals(userId)) {
+      var email = accountRepository.findByUserId(callerId)
+          .map(Account::email)
+          .orElseThrow(() -> new IllegalStateException("Account does not have email"));
+      return UserDetailsView.of(user, email);
+    }
 
     // query friend
     var areConnected = connectionRepository.findByParticipantIds(callerId, userId)

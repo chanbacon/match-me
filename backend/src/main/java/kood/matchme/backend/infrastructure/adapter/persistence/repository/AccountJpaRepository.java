@@ -9,4 +9,6 @@ import kood.matchme.backend.infrastructure.adapter.persistence.entity.AccountEnt
 
 public interface AccountJpaRepository extends JpaRepository<AccountEntity, UUID> {
   Optional<AccountEntity> findByEmail(String email);
+
+  Optional<AccountEntity> findByUser_Id(UUID id);
 }

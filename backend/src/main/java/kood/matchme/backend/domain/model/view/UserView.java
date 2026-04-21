@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.*;
+import kood.matchme.backend.domain.model.valueobject.Email;
 import kood.matchme.backend.domain.model.valueobject.Id;
 
 public sealed interface UserView {
@@ -11,15 +12,17 @@ public sealed interface UserView {
   public record UserDetailsView(
       Id<User> id,
       String name,
+      Email email,
       URI profilePictureUri,
       Optional<Id<Bio>> bioId,
       Optional<Id<Profile>> profileId,
       Optional<Id<Preference>> preferenceId) implements UserView {
 
-    public static UserDetailsView of(User user) {
+    public static UserDetailsView of(User user, Email email) {
       return new UserDetailsView(
           user.id(),
           user.name(),
+          email,
           user.profilePictureUri(),
           user.bioId(),
           user.profileId(),

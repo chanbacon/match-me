@@ -33,6 +33,7 @@ import kood.matchme.backend.infrastructure.adapter.persistence.entity.BioEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.CityEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.ConnectionEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.PreferenceEntity;
+import kood.matchme.backend.infrastructure.adapter.persistence.entity.ProfileEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.AccountJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.CityJpaRepository;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.ConnectionJpaRepository;
@@ -127,6 +128,21 @@ public class DataSeeder {
         .setTravelPatterns(List.of(TravelPattern.Daily, TravelPattern.Flexible, TravelPattern.EventBased))
         .setUser(bazUser);
 
+    var fooProfile = new ProfileEntity()
+        .setId(UUID.randomUUID())
+        .setAboutMe("A am foo!")
+        .setUser(fooUser);
+
+    var barProfile = new ProfileEntity()
+        .setId(UUID.randomUUID())
+        .setAboutMe("A am bar!")
+        .setUser(barUser);
+
+    var bazProfile = new ProfileEntity()
+        .setId(UUID.randomUUID())
+        .setAboutMe("A am baz!")
+        .setUser(bazUser);
+
     var fooPreference = new PreferenceEntity()
         .setId(UUID.randomUUID())
         .setGenders(List.of(Gender.Female))
@@ -149,10 +165,15 @@ public class DataSeeder {
         .setUser(bazUser);
 
     fooUser.setBio(fooBio);
+    fooUser.setProfile(fooProfile);
     fooUser.setPreference(fooPreference);
+
     barUser.setBio(barBio);
+    barUser.setProfile(barProfile);
     barUser.setPreference(barPreference);
+    
     bazUser.setBio(bazBio);
+    bazUser.setProfile(bazProfile);
     bazUser.setPreference(bazPreference);
 
     userRepository.save(fooUser);

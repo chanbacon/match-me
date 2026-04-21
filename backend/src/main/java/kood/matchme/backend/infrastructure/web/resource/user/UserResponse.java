@@ -18,6 +18,7 @@ public sealed interface UserResponse {
   record UserDetailsView(
       String id,
       String name,
+      String email,
       String profilePictureUri,
       String bioId,
       String profileId,
