@@ -75,7 +75,7 @@
 .user-details-page__name-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
 }
 
 .user-details-page__status {
@@ -93,6 +93,10 @@
   background-color: red;
 }
 
+.user-details-page__actions {
+  align-self: flex-end; 
+}
+
 @media (max-width: 640px) {
   .user-details-page {
     padding: 28px 16px;
@@ -104,3 +108,4 @@
     padding: 22px;
   }
 }
+

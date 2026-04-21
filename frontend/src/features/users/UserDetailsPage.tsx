@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Avatar from "../../shared/ui/Avatar";
 import Loader from "../../shared/ui/Loader";
@@ -10,7 +11,10 @@ import {
 } from "./userDetailsService";
 import type { ProfileData } from "../../shared/types/user";
 import "./UserDetailsPage.css";
+import { getChatByOtherUserId, createChat } from "../chat/chatService";
 import { useWebSocket } from "../../app/providers/WebSocketContext";
+import { getConnections, type ConnectionData } from "../connections/connectionsService";
+import Button from "../../shared/ui/Button";
 
 export default function UserDetailsPage() {
   const { userId } = useParams();
@@ -18,7 +22,10 @@ export default function UserDetailsPage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { clientRef, isConnected, onlineUsers, subscribeToPresence } = useWebSocket();
+  const [ connections, setConnections ] = useState<ConnectionData[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { onlineUsers, subscribeToPresence } = useWebSocket();
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadUser() {
@@ -56,6 +63,36 @@ export default function UserDetailsPage() {
   }, [userId]);
 
   const isOnline = userId ? onlineUsers.has(userId) : false;
+
+  useEffect(() => {
+    getConnections().then(setConnections);
+  }, []);
+
+  const connection = connections.find(c =>
+    c.initiatorId === userId || c.receiverId === userId
+  );
+  const canOpenChat = connection?.status === "Accepted";
+
+  const otherUserId =
+  connection?.initiatorId === userId
+    ? connection?.receiverId
+    : connection?.initiatorId;
+
+  async function handleOpenChat(otherUserId: string) {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      let chat = await getChatByOtherUserId(otherUserId);
+      if (!chat) {
+        chat = await createChat(otherUserId);
+      }
+      navigate("/chats", { state: {chatId: chat.id} });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
  
   if (isLoading) {
     return (
@@ -90,12 +127,24 @@ export default function UserDetailsPage() {
         <div className="user-details-page__summary">
           <Avatar src={user.profilePictureUrl} alt={user.name} size={96} />
           <div className="user-details-page__name-row">
-            <span 
+            <span
               className={`user-details-page__status ${isOnline
-              ? "user-details-page__status--online" 
+              ? "user-details-page__status--online"
               : "user-details-page__status--offline"}`}
             />
             <h1 className="user-details-page__title">{user.name}</h1>
+            {canOpenChat && otherUserId && (
+            <div className="user-details-page__actions">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => handleOpenChat(otherUserId)}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Processing..." : "Open Chat"}
+              </Button>
+            </div>
+            )}
           </div>
         </div>
       </section>
@@ -111,3 +160,4 @@ export default function UserDetailsPage() {
     </main>
   );
 }
+
