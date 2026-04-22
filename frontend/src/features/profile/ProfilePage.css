@@ -32,6 +32,29 @@
   color: #111827;
 }
 
+.profile-page__title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.profile-page__status {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.profile-page__status--online {
+  background-color: green;
+}
+
+.profile-page__status--offline {
+  background-color: red;
+}
+
 .profile-page__description {
   margin: 0;
   max-width: 680px;

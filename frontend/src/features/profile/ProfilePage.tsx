@@ -41,6 +41,7 @@ import type {
 } from "../../shared/types/preference";
 
 import { useMe } from "../../shared/hooks/useMe";
+import { useWebSocket } from "../../app/providers/WebSocketContext";
 import Card from "../../shared/ui/Card";
 import Loader from "../../shared/ui/Loader";
 import "./ProfilePage.css";
@@ -53,6 +54,7 @@ const EMPTY_PROFILE: ProfileData = {
 export default function ProfilePage() {
   const queryClient = useQueryClient();
   const { data: me } = useMe();
+  const { onlineUsers, subscribeToPresence } = useWebSocket();
   const [bio, setBio] = useState<BioData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [preference, setPreference] = useState<PreferenceData | null>(null);
@@ -64,6 +66,12 @@ export default function ProfilePage() {
     ? `http://localhost:8080/api/images/${me.profilePictureUri}`
     : null;
   const hasCustomAvatar = !!me?.profilePictureUri && me.profilePictureUri !== "default.png";
+  const isOnline = me?.id ? onlineUsers.has(me.id) : false;
+
+  useEffect(() => {
+    if (!me?.id) return;
+    subscribeToPresence([me.id]);
+  }, [me?.id]);
 
   async function syncCurrentUser() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -232,7 +240,14 @@ export default function ProfilePage() {
       <section className="profile-page__hero">
         <div className="profile-page__hero-text">
           <p className="profile-page__badge">Your personal space</p>
-          <h1 className="profile-page__title">My profile</h1>
+          <div className="profile-page__title-row">
+            <span
+              className={`profile-page__status ${isOnline
+                ? "profile-page__status--online"
+                : "profile-page__status--offline"}`}
+            />
+            <h1 className="profile-page__title">My profile</h1>
+          </div>
           <p className="profile-page__description">
             Manage your profile, bio and preferences so MatchMe can recommend
             the right people for your ride.
