@@ -40,6 +40,28 @@
   justify-content: flex-end;
 }
 
+.username-form__field-meta--stacked {
+  display: grid;
+  justify-content: stretch;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.username-form__static-label {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.username-form__static-value {
+  margin: 0;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
 .username-form__count {
   margin: 0;
   color: #94a3b8;
