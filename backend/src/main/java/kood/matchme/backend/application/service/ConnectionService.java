@@ -58,6 +58,28 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
         .orElseThrow(() -> new NotFound("Connection"));
     var initiatorId = connection.initiatorId();
     var receiverId = connection.receiverId();
+    var requestedStatus = connectionUpdate.status()
+        .orElseThrow(AccessDenied::new);
+
+    if (requestedStatus == ConnectionStatus.Disconnected) {
+      if (!callerId.equals(initiatorId) && !callerId.equals(receiverId))
+        throw new AccessDenied();
+
+      if (connection.status() != ConnectionStatus.Accepted)
+        throw new AccessDenied();
+
+      var disconnectedConnection = new Connection(
+          connection.id(),
+          connection.initiatorId(),
+          connection.receiverId(),
+          ConnectionStatus.Disconnected,
+          connection.initiatedAt(),
+          connection.acceptedAt(),
+          connection.rejectedAt());
+
+      connectionRepository.save(disconnectedConnection);
+      return disconnectedConnection;
+    }
 
     // initiator cannot change connection, only delete it
     if (callerId.equals(initiatorId))

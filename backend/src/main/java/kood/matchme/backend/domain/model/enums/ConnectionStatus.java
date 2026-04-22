@@ -1,5 +1,5 @@
 package kood.matchme.backend.domain.model.enums;
 
 public enum ConnectionStatus {
-  Pending, Accepted, Rejected
+  Pending, Accepted, Rejected, Disconnected
 }

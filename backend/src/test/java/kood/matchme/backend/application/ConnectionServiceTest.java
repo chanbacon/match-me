@@ -1,6 +1,7 @@
 package kood.matchme.backend.application;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -134,6 +135,54 @@ public class ConnectionServiceTest {
     });
 
     assertEquals(true, result.isEmpty());
+  }
+
+  @Test
+  void update_whenAcceptedConnectionDisconnectedByInitiator_ok() {
+    var initiator = TestFixtures.user("First");
+    var receiver = TestFixtures.user("Second");
+    var connection = TestFixtures.connection(initiator.id(), receiver.id(), ConnectionStatus.Accepted);
+    var update = new Connection.Partial(Optional.of(ConnectionStatus.Disconnected));
+
+    when(connectionRepo.findById(connection.id()))
+        .thenReturn(Optional.of(connection));
+
+    var result = assertDoesNotThrow(() -> service.update(initiator.id(), connection.id(), update));
+
+    assertEquals(ConnectionStatus.Disconnected, result.status());
+    assertEquals(connection.acceptedAt(), result.acceptedAt());
+    assertEquals(connection.rejectedAt(), result.rejectedAt());
+    verify(connectionRepo).save(result);
+  }
+
+  @Test
+  void update_whenAcceptedConnectionDisconnectedByReceiver_ok() {
+    var initiator = TestFixtures.user("First");
+    var receiver = TestFixtures.user("Second");
+    var connection = TestFixtures.connection(initiator.id(), receiver.id(), ConnectionStatus.Accepted);
+    var update = new Connection.Partial(Optional.of(ConnectionStatus.Disconnected));
+
+    when(connectionRepo.findById(connection.id()))
+        .thenReturn(Optional.of(connection));
+
+    var result = assertDoesNotThrow(() -> service.update(receiver.id(), connection.id(), update));
+
+    assertEquals(ConnectionStatus.Disconnected, result.status());
+    verify(connectionRepo).save(result);
+  }
+
+  @Test
+  void update_whenPendingConnectionDisconnected_throwsAccessDenied() {
+    var initiator = TestFixtures.user("First");
+    var receiver = TestFixtures.user("Second");
+    var connection = TestFixtures.connection(initiator.id(), receiver.id(), ConnectionStatus.Pending);
+    var update = new Connection.Partial(Optional.of(ConnectionStatus.Disconnected));
+
+    when(connectionRepo.findById(connection.id()))
+        .thenReturn(Optional.of(connection));
+
+    assertThrows(kood.matchme.backend.domain.exception.AccessDenied.class,
+        () -> service.update(receiver.id(), connection.id(), update));
   }
 
 }
