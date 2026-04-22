@@ -1,6 +1,7 @@
 export type User = {
   id: string;
   name: string;
+  email?: string | null;
   profilePictureUri: string;
   accountId: string;
   bioId?: string | null;

@@ -6,10 +6,11 @@ import "./UsernameForm.css";
 
 type Props = {
   name: string;
+  email?: string | null;
   onSave: (data: UpdateUserRequest) => Promise<void>;
 };
 
-export default function UsernameForm({ name, onSave }: Props) {
+export default function UsernameForm({ name, email, onSave }: Props) {
   const [username, setUsername] = useState(name);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -61,6 +62,12 @@ export default function UsernameForm({ name, onSave }: Props) {
       </div>
 
       <div className="username-form__field">
+        {email && (
+          <div className="username-form__field-meta username-form__field-meta--stacked">
+            <p className="username-form__static-label">Email address</p>
+            <p className="username-form__static-value">{email}</p>
+          </div>
+        )}
         <Input
           id="name"
           name="name"

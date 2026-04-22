@@ -249,7 +249,11 @@ export default function ProfilePage() {
         />
 
         <Card>
-          <UsernameForm name={me?.name ?? ""} onSave={handleUserSave} />
+          <UsernameForm
+            name={me?.name ?? ""}
+            email={me?.email ?? null}
+            onSave={handleUserSave}
+          />
         </Card>
 
         <Card>
