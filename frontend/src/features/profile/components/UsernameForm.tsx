@@ -54,7 +54,7 @@ export default function UsernameForm({ name, email, onSave }: Props) {
     <form className="username-form" onSubmit={handleSubmit}>
       <div className="username-form__header">
         <p className="username-form__eyebrow">Account details</p>
-        <h2 className="username-form__title">Your name</h2>
+        <h2 className="username-form__title">Account info</h2>
         <p className="username-form__description">
           This is the name other users see across your profile, recommendations
           and connections.
