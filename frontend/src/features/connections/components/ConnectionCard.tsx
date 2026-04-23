@@ -39,7 +39,6 @@ export default function ConnectionCard({
       case "Pending":
         return "warning";
       case "Rejected":
-      case "Disconnected":
       default:
         return "secondary";
     }

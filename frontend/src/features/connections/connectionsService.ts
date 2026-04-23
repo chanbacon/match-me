@@ -3,8 +3,7 @@ import apiClient from "../../shared/api/apiClient";
 export type ConnectionStatus =
   | "Pending"
   | "Accepted"
-  | "Rejected"
-  | "Disconnected";
+  | "Rejected";
 
 export type ConnectionData = {
   id: string;
@@ -89,6 +88,6 @@ export async function rejectConnection(connectionId: string): Promise<void> {
 
 export async function disconnectConnection(connectionId: string): Promise<void> {
   await apiClient.patch(`${getConnectionsUrl()}/${connectionId}`, {
-    status: "Disconnected",
+    status: "Rejected",
   });
 }
