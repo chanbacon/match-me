@@ -2,12 +2,9 @@
   box-sizing: border-box;
 }
 
-body {
+html, body, #root {
   margin: 0;
   padding: 0;
+  height: 100%;
   font-family: system-ui, sans-serif;
-}
-
-#root {
-  min-height: 100vh;
 }

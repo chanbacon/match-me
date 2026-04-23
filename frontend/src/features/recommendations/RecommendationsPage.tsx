@@ -9,6 +9,7 @@ import {
 import Loader from "../../shared/ui/Loader";
 import { useAuth } from "../../app/providers/AuthContext";
 import "./RecommendationsPage.css";
+import PageContainer from "../../shared/ui/PageContainer";
 
 function getDismissedRecommendationsKey(userId: string) {
   return `dismissedRecommendationIds:${userId}`;
@@ -120,31 +121,33 @@ export default function RecommendationsPage() {
   }
 
   return (
-    <main className="recommendations-page">
-      <section className="recommendations-page__hero">
-        <p className="recommendations-page__badge">Smart matching</p>
-        <h1 className="recommendations-page__title">Recommendations</h1>
-        <p className="recommendations-page__description">
-          Discover people who match your travel style and route.
-        </p>
-      </section>
+    <PageContainer>
+      <main className="recommendations-page">
+        <section className="recommendations-page__hero">
+          <p className="recommendations-page__badge">Smart matching</p>
+          <h1 className="recommendations-page__title">Recommendations</h1>
+          <p className="recommendations-page__description">
+            Discover people who match your travel style and route.
+          </p>
+        </section>
 
-      <section className="recommendations-page__grid">
-        {recommendations.length === 0 ? (
-          <div className="recommendations-page__loading">
-            <p>No recommendations available right now.</p>
-          </div>
-        ) : (
-          recommendations.map((recommendation) => (
-            <RecommendationsCard
-              key={recommendation.id}
-              recommendation={recommendation}
-              onConnect={handleConnect}
-              onDismiss={handleDismiss}
-            />
-          ))
-        )}
-      </section>
-    </main>
+        <section className="recommendations-page__grid">
+          {recommendations.length === 0 ? (
+            <div className="recommendations-page__loading">
+              <p>No recommendations available right now.</p>
+            </div>
+          ) : (
+            recommendations.map((recommendation) => (
+              <RecommendationsCard
+                key={recommendation.id}
+                recommendation={recommendation}
+                onConnect={handleConnect}
+                onDismiss={handleDismiss}
+              />
+            ))
+          )}
+        </section>
+      </main>
+    </PageContainer>
   );
 }

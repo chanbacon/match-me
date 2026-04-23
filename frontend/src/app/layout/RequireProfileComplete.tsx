@@ -13,8 +13,7 @@ export function RequireProfileComplete() {
   }
   
   if (!me?.bioId || !me?.profileId || !me?.preferenceId) {
-    // return <Navigate to="/profile" replace /> (temporarily remove profile guard)
-    return <Outlet />
+    return <Navigate to="/profile" replace />
   }
   
   return <Outlet />;

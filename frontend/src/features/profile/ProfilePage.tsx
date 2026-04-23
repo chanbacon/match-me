@@ -44,6 +44,7 @@ import { useMe } from "../../shared/hooks/useMe";
 import Card from "../../shared/ui/Card";
 import Loader from "../../shared/ui/Loader";
 import "./ProfilePage.css";
+import PageContainer from "../../shared/ui/PageContainer";
 
 const EMPTY_PROFILE: ProfileData = {
   id: "",
@@ -228,70 +229,72 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="profile-page">
-      <section className="profile-page__hero">
-        <div className="profile-page__hero-text">
-          <p className="profile-page__badge">Your personal space</p>
-          <h1 className="profile-page__title">My profile</h1>
-          <p className="profile-page__description">
-            Manage your profile, bio and preferences so MatchMe can recommend
-            the right people for your ride.
-          </p>
-        </div>
-      </section>
+    <PageContainer>
+      <main className="profile-page">
+        <section className="profile-page__hero">
+          <div className="profile-page__hero-text">
+            <p className="profile-page__badge">Your personal space</p>
+            <h1 className="profile-page__title">My profile</h1>
+            <p className="profile-page__description">
+              Manage your profile, bio and preferences so MatchMe can recommend
+              the right people for your ride.
+            </p>
+          </div>
+        </section>
 
-      <section className="profile-page__content">
-        <AvatarUpload
-          avatarUrl={avatarUrl}
-          canRemove={hasCustomAvatar}
-          onUpload={handleAvatarUpload}
-          onRemove={handleAvatarRemove}
-        />
-
-        <Card>
-          <UsernameForm
-            name={me?.name ?? ""}
-            email={me?.email ?? null}
-            onSave={handleUserSave}
+        <section className="profile-page__content">
+          <AvatarUpload
+            avatarUrl={avatarUrl}
+            canRemove={hasCustomAvatar}
+            onUpload={handleAvatarUpload}
+            onRemove={handleAvatarRemove}
           />
-        </Card>
 
-        <Card>
-          {profile ? (
-            <ProfileForm profile={profile} onSave={handleProfileSave} />
-          ) : profileError ? (
-            <div className="profile-page__empty">
-              <p className="profile-page__empty-label">Profile setup</p>
-              <h2 className="profile-page__empty-title">Could not load profile</h2>
-              <p className="profile-page__empty-description">
-                Your profile could not be loaded right now. Please refresh the page
-                and try again.
-              </p>
-            </div>
-          ) : (
-            <ProfileForm
-              profile={EMPTY_PROFILE}
-              onSave={handleProfileSave}
-              isNew
-            />
-          )}
-        </Card>
-
-        <div className="profile-page__section">
           <Card>
-            <BioForm bio={bio} cities={cities} onSave={handleBioSave} />
-          </Card>
-        </div>
-
-        <div className="profile-page__section">
-          <Card>
-            <PreferenceForm
-              preference={preference}
-              onSave={handlePreferenceSave}
+            <UsernameForm
+              name={me?.name ?? ""}
+              email={me?.email ?? null}
+              onSave={handleUserSave}
             />
           </Card>
-        </div>
-      </section>
-    </main>
+
+          <Card>
+            {profile ? (
+              <ProfileForm profile={profile} onSave={handleProfileSave} />
+            ) : profileError ? (
+              <div className="profile-page__empty">
+                <p className="profile-page__empty-label">Profile setup</p>
+                <h2 className="profile-page__empty-title">Could not load profile</h2>
+                <p className="profile-page__empty-description">
+                  Your profile could not be loaded right now. Please refresh the page
+                  and try again.
+                </p>
+              </div>
+            ) : (
+              <ProfileForm
+                profile={EMPTY_PROFILE}
+                onSave={handleProfileSave}
+                isNew
+              />
+            )}
+          </Card>
+
+          <div className="profile-page__section">
+            <Card>
+              <BioForm bio={bio} cities={cities} onSave={handleBioSave} />
+            </Card>
+          </div>
+
+          <div className="profile-page__section">
+            <Card>
+              <PreferenceForm
+                preference={preference}
+                onSave={handlePreferenceSave}
+              />
+            </Card>
+          </div>
+        </section>
+      </main>
+    </PageContainer>
   );
 }

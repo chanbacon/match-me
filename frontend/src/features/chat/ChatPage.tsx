@@ -16,12 +16,17 @@ export default function ChatPage() {
   const timeoutRef = useRef<number | null>(null);
   const [ chats, setChats ] = useState<Chat[]>([]);
   const [ messages, setMessages ] = useState<Message[]>([]);
+  const [ page, setPage ] = useState(0);
   const [ activeChatId, setActiveChatId ] = useState<string | null>(null);
   const [ error, setError ] = useState<string | null>(null);
   const [ isTyping, setIsTyping ] = useState(false);
   const [ isOtherUserTyping, setIsOtherUserTyping ] = useState(false); 
+  const [ hasMore, setHasMore ] = useState(false);
+  const [ isLoadingMore, setIsLoadingMore ] = useState(true);
   const location = useLocation();
   const initialChatId = location.state?.chatId;
+  
+  const PAGE_SIZE = 20;
 
   useEffect(() => {
     if (initialChatId) {
@@ -63,18 +68,31 @@ export default function ChatPage() {
 
   useEffect(() => {
     async function fetchMessages() {
+      setHasMore(true);
+      setIsLoadingMore(false);
       if (!activeChatId) {
         setMessages([]);
         return;
       } 
       const currentChatId = activeChatId;
       try {
-        const fetchedMessages = await chatService.getMessages(currentChatId);
-        if (currentChatId !== activeChatId) return;
+        let page = 0;
+        let lastMessages: Message[] = [];
+        let fetched: Message[];
+        do {
+          fetched = await chatService.getMessages(currentChatId, page, PAGE_SIZE);
+          if (currentChatId !== activeChatId) return; 
+          if (fetched.length > 0) {
+            lastMessages = fetched;
+          }
+          page++;
+        } while (fetched.length > 0);
+        setMessages(lastMessages);
+        setPage(page - 2);
         setError(null);
-        setMessages(fetchedMessages);
       } catch (err) {
         setMessages([]);
+        setPage(0);
         if (err instanceof Error) {
           setError(err.message);
         } else {
@@ -184,6 +202,19 @@ export default function ChatPage() {
     if (!chatUserIds.length) return;
     subscribeToPresence(chatUserIds);
   }, [chatUserIds]);
+
+  async function loadOlderMessages() {
+    if (!activeChatId || page === 0) return;
+    setIsLoadingMore(true);
+    const nextPage = page - 1;
+    const older = await chatService.getMessages(activeChatId, nextPage, PAGE_SIZE);
+    if (older.length < PAGE_SIZE) {
+      setHasMore(false);
+    }
+    setMessages(prev => [...older, ...prev]);
+    setPage(nextPage);
+    setIsLoadingMore(false);
+  }
 
   async function handleSelectChat(chatId: string) {
     setActiveChatId(chatId);
@@ -325,10 +356,24 @@ export default function ChatPage() {
     <div className="chat-page">
       {error && <div className="chat-page__error">{error}</div>}
       <div className="chat-page__sidebar">
-        <ChatList chats={chats} activeChatId={activeChatId} onlineUsers={onlineUsers} onSelectChat={handleSelectChat}/>
+        <ChatList 
+          chats={chats} 
+          activeChatId={activeChatId} 
+          onlineUsers={onlineUsers} 
+          onSelectChat={handleSelectChat}/>
       </div>
       <div className="chat-page__main">
-        <ChatWindow activeChatId={activeChatId} meId={me?.id} messages={messages} onSendMessage={handleSendMessage} onRetry={handleRetry} onTyping={handleTyping} isOtherUserTyping={isOtherUserTyping}/>
+        <ChatWindow 
+          activeChatId={activeChatId} 
+          meId={me?.id} 
+          messages={messages} 
+          onSendMessage={handleSendMessage} 
+          onRetry={handleRetry} 
+          onTyping={handleTyping} 
+          isOtherUserTyping={isOtherUserTyping}
+          onLoadOlderMessages={loadOlderMessages}
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}/>
       </div>
     </div>
   )

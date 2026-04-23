@@ -1,8 +1,17 @@
 .message-list {
   width: 100%;
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow-y: auto;
   padding: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.message-list::after {
+  content: "";
+  display: block;
+  height: 2000px;
 }
 
 .message-list__empty {

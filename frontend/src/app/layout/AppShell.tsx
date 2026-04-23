@@ -25,9 +25,9 @@ export default function AppShell() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        height: "100vh",
         display: "grid",
-        gridTemplateRows: "auto 1fr",
+        gridTemplateRows: "auto minmax(0, 1fr)",
         background: "#f8f9fa",
       }}
     >
@@ -129,8 +129,14 @@ export default function AppShell() {
         </div>
       </header>
 
-      <main style={{ padding: "24px" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+      <main style={{ 
+        padding: "24px",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        minHeight: 0 }}>
+        <div style={{ 
+          maxWidth: "100%", margin: "0 auto", width: "100%", height: "100%", display: "flex", flexDirection: "column" }}>
           <Outlet />
         </div>
       </main>

@@ -66,6 +66,7 @@ export default function RegisterPage() {
                 id="password"
                 type="password"
                 value={password} 
+                minLength={6}
                 required
                 autoComplete="new-password"
                 onChange={(e) => {

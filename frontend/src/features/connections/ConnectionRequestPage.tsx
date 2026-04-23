@@ -11,6 +11,7 @@ import {
 import Loader from "../../shared/ui/Loader";
 import { useAuth } from "../../app/providers/AuthContext";
 import "./ConnectionRequestPage.css";
+import PageContainer from "../../shared/ui/PageContainer";
 
 export default function ConnectionRequestPage() {
   const [requests, setRequests] = useState<ConnectionCardData[]>([]);
@@ -93,38 +94,40 @@ export default function ConnectionRequestPage() {
   }
 
   return (
-    <main className="connection-request-page">
-      <section className="connection-request-page__hero">
-        <p className="connection-request-page__badge">Pending requests</p>
-        <h1 className="connection-request-page__title">Connection Requests</h1>
-        <p className="connection-request-page__description">
-          Review incoming ride-sharing requests and decide who you want to
-          connect with.
-        </p>
-      </section>
+    <PageContainer>
+      <main className="connection-request-page">
+        <section className="connection-request-page__hero">
+          <p className="connection-request-page__badge">Pending requests</p>
+          <h1 className="connection-request-page__title">Connection Requests</h1>
+          <p className="connection-request-page__description">
+            Review incoming ride-sharing requests and decide who you want to
+            connect with.
+          </p>
+        </section>
 
-      <section className="connection-request-page__list">
-        {requests.length === 0 ? (
-          <div className="connection-request-page__empty">
-            <h2 className="connection-request-page__empty-title">
-              No pending requests
-            </h2>
-            <p className="connection-request-page__empty-description">
-              New incoming connection requests will appear here.
-            </p>
-          </div>
-        ) : (
-          requests.map((connection) => (
-            <ConnectionCard
-              key={connection.id}
-              connection={connection}
-              currentUserId={currentUserId}
-              onAccept={handleAccept}
-              onReject={handleReject}
-            />
-          ))
-        )}
-      </section>
-    </main>
+        <section className="connection-request-page__list">
+          {requests.length === 0 ? (
+            <div className="connection-request-page__empty">
+              <h2 className="connection-request-page__empty-title">
+                No pending requests
+              </h2>
+              <p className="connection-request-page__empty-description">
+                New incoming connection requests will appear here.
+              </p>
+            </div>
+          ) : (
+            requests.map((connection) => (
+              <ConnectionCard
+                key={connection.id}
+                connection={connection}
+                currentUserId={currentUserId}
+                onAccept={handleAccept}
+                onReject={handleReject}
+              />
+            ))
+          )}
+        </section>
+      </main>
+    </PageContainer>
   );
 }

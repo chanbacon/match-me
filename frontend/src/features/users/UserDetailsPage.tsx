@@ -15,6 +15,7 @@ import { getChatByOtherUserId, createChat } from "../chat/chatService";
 import { useWebSocket } from "../../app/providers/WebSocketContext";
 import { getConnections, type ConnectionData } from "../connections/connectionsService";
 import Button from "../../shared/ui/Button";
+import PageContainer from "../../shared/ui/PageContainer";
 
 export default function UserDetailsPage() {
   const { userId } = useParams();
@@ -73,18 +74,13 @@ export default function UserDetailsPage() {
   );
   const canOpenChat = connection?.status === "Accepted";
 
-  const otherUserId =
-  connection?.initiatorId === userId
-    ? connection?.receiverId
-    : connection?.initiatorId;
-
-  async function handleOpenChat(otherUserId: string) {
+  async function handleOpenChat(userId: string) {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      let chat = await getChatByOtherUserId(otherUserId);
+      let chat = await getChatByOtherUserId(userId);
       if (!chat) {
-        chat = await createChat(otherUserId);
+        chat = await createChat(userId);
       }
       navigate("/chats", { state: {chatId: chat.id} });
     } catch (err) {
@@ -121,43 +117,45 @@ export default function UserDetailsPage() {
   }
 
   return (
-    <main className="user-details-page">
-      <section className="user-details-page__hero">
-        <p className="user-details-page__badge">Profile</p>
-        <div className="user-details-page__summary">
-          <Avatar src={user.profilePictureUrl} alt={user.name} size={96} />
-          <div className="user-details-page__name-row">
-            <span
-              className={`user-details-page__status ${isOnline
-              ? "user-details-page__status--online"
-              : "user-details-page__status--offline"}`}
-            />
-            <h1 className="user-details-page__title">{user.name}</h1>
-            {canOpenChat && otherUserId && (
-            <div className="user-details-page__actions">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => handleOpenChat(otherUserId)}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Processing..." : "Open Chat"}
-              </Button>
+    <PageContainer>
+      <main className="user-details-page">
+        <section className="user-details-page__hero">
+          <p className="user-details-page__badge">Profile</p>
+          <div className="user-details-page__summary">
+            <Avatar src={user.profilePictureUrl} alt={user.name} size={96} />
+            <div className="user-details-page__name-row">
+              <span
+                className={`user-details-page__status ${isOnline
+                ? "user-details-page__status--online"
+                : "user-details-page__status--offline"}`}
+              />
+              <h1 className="user-details-page__title">{user.name}</h1>
+              {canOpenChat && userId && (
+              <div className="user-details-page__actions">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => handleOpenChat(userId)}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Processing..." : "Open Chat"}
+                </Button>
+              </div>
+              )}
             </div>
-            )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="user-details-page__card">
-        <h2>About</h2>
-        <p>
-          {profile?.aboutMe?.trim()
-            ? profile.aboutMe
-            : "This user has not added an about me section yet."}
-        </p>
-      </section>
-    </main>
+        <section className="user-details-page__card">
+          <h2>About</h2>
+          <p>
+            {profile?.aboutMe?.trim()
+              ? profile.aboutMe
+              : "This user has not added an about me section yet."}
+          </p>
+        </section>
+      </main>
+    </PageContainer>
   );
 }
 

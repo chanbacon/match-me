@@ -8,12 +8,27 @@ interface Props {
   meId: string | undefined,
   messages: Message[],
   onSendMessage: (content: string) => void,
-  onRetry: (messageId: string) => void
-  onTyping: () => void
-  isOtherUserTyping: boolean;
+  onRetry: (messageId: string) => void,
+  onTyping: () => void,
+  isOtherUserTyping: boolean,
+  onLoadOlderMessages: () => void,
+  hasMore: boolean,
+  isLoadingMore: boolean
 }  
 
-export default function ChatWindow( { activeChatId, meId, messages, onSendMessage, onRetry, onTyping, isOtherUserTyping }: Props) {
+export default function ChatWindow( { 
+  activeChatId, 
+  meId, 
+  messages, 
+  onSendMessage, 
+  onRetry, 
+  onTyping, 
+  isOtherUserTyping, 
+  onLoadOlderMessages,
+  hasMore,
+  isLoadingMore,
+}: Props) {
+
   if (!activeChatId) {
     return (
       <div className="chat-window__empty">
@@ -23,7 +38,15 @@ export default function ChatWindow( { activeChatId, meId, messages, onSendMessag
   } 
   return (
     <div className="chat-window">
-      <MessageList className="message-list" messages={messages} meId={meId} onRetry={onRetry} isOtherUserTyping={isOtherUserTyping}/>
+      <MessageList 
+        messages={messages} 
+        meId={meId} 
+        onRetry={onRetry} 
+        onLoadOlderMessages={onLoadOlderMessages}
+        isOtherUserTyping={isOtherUserTyping}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+        />
       <MessageInput className="message-input" onSendMessage={onSendMessage} onTyping={onTyping}/>
     </div>
   )

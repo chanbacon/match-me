@@ -1,8 +1,10 @@
 import apiClient from "../../shared/api/apiClient";
 import type { Chat, ChatResponse, Message } from "./chatTypes";
 
-export async function getMessages(chatId: string): Promise<Message[]> {
-  const res = await apiClient.get<ChatResponse>(`/me/chats/${chatId}`);
+export async function getMessages(chatId: string, page: number, size: number): Promise<Message[]> {
+  const res = await apiClient.get<ChatResponse>(`/me/chats/${chatId}`, {
+    params: { page, size }
+  });
   return res.data.messages.sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
   );

@@ -72,6 +72,7 @@ export default function LoginPage() {
                 id="password"
                 type="password" 
                 value={password} 
+                minLength={6}
                 required
                 autoComplete="current-password"
                 onChange={(e) => {
