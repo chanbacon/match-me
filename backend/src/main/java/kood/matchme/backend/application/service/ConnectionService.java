@@ -31,14 +31,6 @@ public class ConnectionService implements FriendsRequestUseCase, FriendsUpdateUs
     var initiatorId = callerId;
     var receiverId = newConnection.receiverId();
 
-    var receiverExists = userRepository.findById(receiverId).isPresent();
-    if (!receiverExists)
-      throw new NotFound("User");
-
-    var existing = connectionRepository.findByInitiatorAndReceiver(initiatorId, receiverId);
-    if (existing.isPresent())
-      throw new AlreadyExists("Connection");
-
     var connection = new Connection(
         Id.random(),
         initiatorId,
