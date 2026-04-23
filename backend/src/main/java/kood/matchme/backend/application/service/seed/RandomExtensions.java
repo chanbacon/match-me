@@ -11,7 +11,7 @@ public class RandomExtensions {
   }
 
   public static <T> List<T> randoms(List<T> list, int maxAmount) {
-    var amount = SeederService.random().nextInt(Math.min(maxAmount, list.size()));
+    var amount = SeederService.random().nextInt(Math.min(1, list.size()), Math.min(maxAmount, list.size()));
     return Stream
         .generate(() -> random(list))
         .limit(amount)
