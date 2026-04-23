@@ -21,7 +21,10 @@ services:
   backend:
     build: ./backend
     environment:
-      SPRING_PROFILES_ACTIVE: dev-docker
+      SPRING_PROFILES_ACTIVE: container
+      POSTGRES_URL: postgres:5432/devdb
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: verysecret
     ports:
       - "8080:8080"
     depends_on:

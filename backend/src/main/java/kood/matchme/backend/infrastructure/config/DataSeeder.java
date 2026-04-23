@@ -42,7 +42,7 @@ import kood.matchme.backend.infrastructure.web.auth.AuthRequest;
 
 @Slf4j
 @Configuration
-@Profile({ "dev", "dev-docker" })
+@Profile({ "dev", "container" })
 @RequiredArgsConstructor
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class DataSeeder {

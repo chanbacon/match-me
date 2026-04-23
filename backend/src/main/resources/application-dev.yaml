@@ -8,6 +8,11 @@ spring:
       name: admin
       password: 1234
 
+  datasource:
+    url: jdbc:postgresql://postgres:5432/devdb
+    username: devuser
+    password: devpassword
+
   docker:
     compose:
       enabled: true
