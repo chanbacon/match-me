@@ -2,6 +2,7 @@
   min-height: 100vh;
   background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 50%, #ffffff 100%);
   color: #1f2937;
+  padding: 16px;
 }
 
 .auth-page__hero {

@@ -38,4 +38,5 @@ backend/.mvn/
 
 # env files
 frontend/.env
+frontend/.env.production
 backend/.env
