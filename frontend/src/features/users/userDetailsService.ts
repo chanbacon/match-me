@@ -21,7 +21,7 @@ type UserResponse = {
 
 function toImageUrl(profilePictureUri?: string | null) {
   return profilePictureUri
-    ? `http://localhost:8080/api/images/${profilePictureUri}`
+    ? import.meta.env.VITE_API_URL + `/api/images/${profilePictureUri}`
     : null;
 }
 

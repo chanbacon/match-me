@@ -21,7 +21,7 @@ export function WebSocketProvider({ children }: Props) {
     if (!token) return;
     console.log("connecting websocket");
     clientRef.current = new Client({
-      webSocketFactory: () => new SockJS("http://localhost:8080/ws"),
+      webSocketFactory: () => new SockJS(import.meta.env.VITE_API_URL + "/ws"),
       connectHeaders: {
         Authorization: `Bearer ${token}`,
       },

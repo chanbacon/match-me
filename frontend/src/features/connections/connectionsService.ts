@@ -40,7 +40,7 @@ export async function getUserById(userId: string) {
     id: res.data.id,
     name: res.data.name ?? "Unknown user",
     profilePictureUrl: res.data.profilePictureUri
-      ? `http://localhost:8080/api/images/${res.data.profilePictureUri}`
+      ? import.meta.env.VITE_API_URL + `/api/images/${res.data.profilePictureUri}`
       : null,
   };
 }

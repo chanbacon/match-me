@@ -15,7 +15,7 @@ import kood.matchme.backend.application.port.in.user.SeedUsersUseCase;
 import kood.matchme.backend.infrastructure.mapper.domain.SeedResultMapper;
 import lombok.RequiredArgsConstructor;
 
-@Profile({ "dev", "dev-docker" })
+@Profile({ "dev", "container" })
 @RestController
 @RequestMapping("/api/seed")
 @RequiredArgsConstructor

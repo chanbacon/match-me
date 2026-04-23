@@ -62,7 +62,7 @@ export default function ProfilePage() {
   const [profileError, setProfileError] = useState<string | null>(null);
 
   const avatarUrl = me?.profilePictureUri
-    ? `http://localhost:8080/api/images/${me.profilePictureUri}`
+    ? import.meta.env.VITE_API_URL + `/api/images/${me.profilePictureUri}`
     : null;
   const hasCustomAvatar = !!me?.profilePictureUri && me.profilePictureUri !== "default.png";
 
