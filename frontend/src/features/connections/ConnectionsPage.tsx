@@ -13,9 +13,26 @@ import Loader from "../../shared/ui/Loader";
 import { useAuth } from "../../app/providers/AuthContext";
 import "./ConnectionsPage.css";
 
+const DISCONNECTED_CONNECTIONS_STORAGE_KEY = "matchme:disconnectedConnectionIds";
+
+function readDisconnectedConnectionIds() {
+  try {
+    return new Set(
+      JSON.parse(
+        localStorage.getItem(DISCONNECTED_CONNECTIONS_STORAGE_KEY) ?? "[]"
+      ) as string[]
+    );
+  } catch {
+    return new Set<string>();
+  }
+}
+
 export default function ConnectionsPage() {
   const [connections, setConnections] = useState<ConnectionCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hiddenConnectionIds, setHiddenConnectionIds] = useState<Set<string>>(
+    () => readDisconnectedConnectionIds()
+  );
 
   const { me, isLoading: isAuthLoading } = useAuth();
   const currentUserId = me?.id ?? "";
@@ -34,7 +51,11 @@ export default function ConnectionsPage() {
         ? await getConnectionCards(currentUserId)
         : [];
       setConnections(
-        data.filter((connection) => connection.status === "Accepted")
+        data.filter(
+          (connection) =>
+            connection.status === "Accepted" &&
+            !hiddenConnectionIds.has(connection.id)
+        )
       );
     } catch (err) {
       console.error(err);
@@ -47,7 +68,16 @@ export default function ConnectionsPage() {
   async function handleDisconnect(connectionId: string) {
     try {
       await disconnectConnection(connectionId);
-      await loadConnections();
+      const nextHiddenConnectionIds = new Set(hiddenConnectionIds);
+      nextHiddenConnectionIds.add(connectionId);
+      localStorage.setItem(
+        DISCONNECTED_CONNECTIONS_STORAGE_KEY,
+        JSON.stringify(Array.from(nextHiddenConnectionIds))
+      );
+      setHiddenConnectionIds(nextHiddenConnectionIds);
+      setConnections((currentConnections) =>
+        currentConnections.filter((connection) => connection.id !== connectionId)
+      );
     } catch (err) {
       console.error(err);
     }
