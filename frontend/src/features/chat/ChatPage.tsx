@@ -104,10 +104,28 @@ export default function ChatPage() {
   }, [activeChatId]);
 
   useEffect(() => {
+    async function markAsReadIfActive() {
+      if (!activeChatId) return;
+      try {
+        await chatService.markChatAsRead(activeChatId);
+        setError(null);
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Failed to mark chat as read");
+        }
+      }
+    }
+    let alreadyMarked = false;
     if (!isConnected || !clientRef.current || !me) return;
     const messageSub = clientRef.current.subscribe("/user/queue/messages", (message) => {
       const incomingMessage = JSON.parse(message.body);
       if (incomingMessage.chatId === activeChatId) {
+        if (!alreadyMarked) {
+          markAsReadIfActive();
+          alreadyMarked = true;
+        }
         setMessages(prev => {
           let updated = prev.map(message => {
             if (message.id === incomingMessage.clientMessageId) {
@@ -176,8 +194,6 @@ export default function ChatPage() {
           timeoutRef.current = null;
         }
       }
-      
-      console.log("typing event", data);
     })
     
     return () => {
@@ -353,7 +369,7 @@ export default function ChatPage() {
   }
     
   return (
-    <div className="chat-page">
+    <div className={`chat-page ${activeChatId ? "show-chat" : ""}`}>
       {error && <div className="chat-page__error">{error}</div>}
       <div className="chat-page__sidebar">
         <ChatList 
@@ -370,6 +386,7 @@ export default function ChatPage() {
           onSendMessage={handleSendMessage} 
           onRetry={handleRetry} 
           onTyping={handleTyping} 
+          onBack={() => setActiveChatId(null)}
           isOtherUserTyping={isOtherUserTyping}
           onLoadOlderMessages={loadOlderMessages}
           hasMore={hasMore}

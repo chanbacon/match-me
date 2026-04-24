@@ -9,6 +9,14 @@ interface Props {
 }
 
 export default function ChatList( {chats, activeChatId, onlineUsers, onSelectChat}: Props) {
+  if (!chats || chats.length === 0) {
+    return (
+      <div className="chat-list__empty">
+        No chat to display
+      </div>
+    );
+  }
+
   return (  
     <div className="chat-list">
       {chats.map(chat => {

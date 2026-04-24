@@ -15,4 +15,6 @@ public interface ChatRepositoryPort {
   List<Chat> findByUserId(Id<User> userId);
 
   Optional<Chat> findByParticipantIds(List<Id<User>> users);
+
+  void markHasUnread(Id<Chat> chatId, List<Id<User>> list);
 }

@@ -102,7 +102,7 @@ public class ChatController {
               otherUser.id().toString(),
               lastMessageContent,
               lastMessageAt,
-              false);
+              chat.hasUnread().contains(callerId));
         })
         .toList();
 
@@ -118,7 +118,7 @@ public class ChatController {
     var callerId = Auth.getId();
     var chat = queryChatService.byId(callerId, Id.of(chatId));
     var messages = queryMessageUseCase.byChatId(callerId, Id.of(chatId), page, size);
-    var dto = chatMapper.toDto(chat, messages);
+    var dto = chatMapper.toDto(chat, messages, callerId);
     return ResponseEntity.ok(dto);
   }
 
