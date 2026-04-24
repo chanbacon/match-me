@@ -38,6 +38,7 @@ public class MessageService implements SendMessageUseCase, QueryMessageUseCase {
         Optional.empty());
 
     messageRepository.save(message);
+    chatRepository.markHasUnread(chatId, chat.participantIds().stream().filter(u -> !u.equals(callerId)).toList());
 
     return message;
   }

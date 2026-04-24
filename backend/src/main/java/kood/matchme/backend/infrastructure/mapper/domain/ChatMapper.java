@@ -8,6 +8,7 @@ import org.mapstruct.Mapping;
 
 import kood.matchme.backend.domain.model.Chat;
 import kood.matchme.backend.domain.model.Message;
+import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.ChatEntity;
 import kood.matchme.backend.infrastructure.mapper.MappingConfig;
@@ -24,7 +25,7 @@ public interface ChatMapper {
   @Mapping(target = "participantIds", source = "participants")
   Chat toDomain(ChatEntity entity);
 
-  default ChatResponse toDto(Chat chat, List<Message> messages) {
+  default ChatResponse toDto(Chat chat, List<Message> messages, Id<User> userId) {
     return new ChatResponse(
         chat.id().toString(),
         chat.participantIds().stream().map(Id::toString).toList(),
@@ -36,6 +37,6 @@ public interface ChatMapper {
             m.createdAt().toString(),
             m.readAt().map(Instant::toString).orElse(null))).toList(),
         chat.createdAt().toString(),
-        chat.hasUnread());
+        chat.hasUnread().contains(userId));
   }
 }

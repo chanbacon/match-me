@@ -63,7 +63,7 @@ public class ChatService implements QueryChatUseCase, StartChatUseCase, MarkChat
         participantIds.stream().toList(),
         List.of(),
         Instant.now(),
-        false);
+        participantIds.stream().filter(u -> !u.equals(callerId)).toList());
 
     chatRepository.save(chat);
 
@@ -92,7 +92,7 @@ public class ChatService implements QueryChatUseCase, StartChatUseCase, MarkChat
         chat.participantIds(),
         chat.messageIds(),
         chat.createdAt(),
-        false);
+        chat.hasUnread().stream().filter(u -> !u.equals(callerId)).toList());
 
     chatRepository.save(updatedChat);
     return updatedChat;

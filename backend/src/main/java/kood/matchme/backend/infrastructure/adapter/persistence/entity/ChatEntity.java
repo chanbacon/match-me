@@ -52,9 +52,17 @@ public class ChatEntity implements JpaEntity {
   @Column(nullable = false)
   private Instant createdAt;
 
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
   @NotNull
   @Column(nullable = false)
-  private boolean hasUnread;
+  private boolean smallerUserhasUnread;
+
+  @Getter(AccessLevel.PROTECTED)
+  @Setter(AccessLevel.PROTECTED)
+  @NotNull
+  @Column(nullable = false)
+  private boolean biggerUserhasUnread;
 
   public ChatEntity setParticipants(List<UserEntity> users) {
     var first = users.get(0);
@@ -73,5 +81,21 @@ public class ChatEntity implements JpaEntity {
 
   public List<UserEntity> getParticipants() {
     return List.of(smallerUser, biggerUser);
+  }
+
+  public ChatEntity setHasUnread(List<UserEntity> usersWithUnreadChat) {
+    var uuids = usersWithUnreadChat.stream().map(UserEntity::getId).toList();
+    smallerUserhasUnread = uuids.contains(smallerUser.getId());
+    biggerUserhasUnread = uuids.contains(biggerUser.getId());
+    return this;
+  }
+
+  public List<UserEntity> getHasUnread() {
+    var list = new ArrayList<UserEntity>();
+    if (smallerUserhasUnread)
+      list.add(smallerUser);
+    if (biggerUserhasUnread)
+      list.add(biggerUser);
+    return list;
   }
 }

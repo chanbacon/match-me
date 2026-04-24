@@ -2,6 +2,7 @@ package kood.matchme.backend.infrastructure.adapter.persistence;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.out.chat.ChatRepositoryPort;
+import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Chat;
 import kood.matchme.backend.domain.model.User;
 import kood.matchme.backend.domain.model.valueobject.Id;
@@ -60,6 +62,17 @@ public class ChatRepositoryAdapter implements ChatRepositoryPort {
         : repository.findByParticipantIds(secondId.id(), firstId.id());
 
     return chats.map(mapper::toDomain);
+  }
+
+  @Override
+  @Transactional
+  public void markHasUnread(Id<Chat> chatId, List<Id<User>> list) {
+    var chat = repository.findById(chatId.id())
+        .orElseThrow(() -> new NotFound("Chat"));
+
+    var uuids = list.stream().map(Id::id).collect(Collectors.toSet());
+    chat.setHasUnread(chat.getParticipants().stream().filter(u -> uuids.contains(u.getId())).toList());
+    repository.save(chat);
   }
 
 }
