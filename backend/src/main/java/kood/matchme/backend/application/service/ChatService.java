@@ -63,7 +63,7 @@ public class ChatService implements QueryChatUseCase, StartChatUseCase, MarkChat
         participantIds.stream().toList(),
         List.of(),
         Instant.now(),
-        participantIds.stream().filter(u -> !u.equals(callerId)).toList());
+        List.of());
 
     chatRepository.save(chat);
 
