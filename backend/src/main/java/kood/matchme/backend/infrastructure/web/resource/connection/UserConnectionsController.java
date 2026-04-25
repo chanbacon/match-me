@@ -29,13 +29,13 @@ public class UserConnectionsController {
   private final ConnectionMapper mapper;
 
   @GetMapping
-  public ResponseEntity<List<ConnectionResponse>> get(
+  public ResponseEntity<List<ConnectionPreviewResponse>> get(
       @PathVariable String userId) {
     var callerId = Auth.getId();
     var connections = queryConnectionService.all(
         callerId)
         .parallelStream()
-        .map(mapper::toDto)
+        .map(mapper::toPreview)
         .toList();
     return ResponseEntity.ok(connections);
   }

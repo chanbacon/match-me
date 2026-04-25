@@ -13,6 +13,7 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.ConnectionEntity;
 import kood.matchme.backend.infrastructure.mapper.MappingConfig;
 import kood.matchme.backend.infrastructure.web.resource.connection.ConnectionNewRequest;
+import kood.matchme.backend.infrastructure.web.resource.connection.ConnectionPreviewResponse;
 import kood.matchme.backend.infrastructure.web.resource.connection.ConnectionResponse;
 import kood.matchme.backend.infrastructure.web.resource.connection.ConnectionUpdateRequest;
 
@@ -35,6 +36,8 @@ public interface ConnectionMapper {
   ConnectionEntity toEntity(Connection connection);
 
   ConnectionResponse toDto(Connection connection);
+
+  ConnectionPreviewResponse toPreview(Connection connection);
 
   Connection.Partial toPartial(ConnectionUpdateRequest request);
 
