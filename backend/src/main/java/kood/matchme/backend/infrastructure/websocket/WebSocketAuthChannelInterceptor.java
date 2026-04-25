@@ -31,6 +31,7 @@ import kood.matchme.backend.application.port.out.auth.JwtPort;
 public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
 
   private final JwtPort jwtPort;
+  private final WsSessionRegistry registry;
 
   @Override
   public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -42,11 +43,13 @@ public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
       if (authHeader != null && authHeader.startsWith("Bearer ")) {
         String token = authHeader.substring(7);
         try {
-          String userId = jwtPort.extractSubject(token);
+          var userId = jwtPort.extractSubject(token);
+          var expiresAt = jwtPort.extractExpiration(token);
           if (userId != null) {
             Principal principal = new UsernamePasswordAuthenticationToken(
                 userId, null, new ArrayList<>());
             accessor.setUser(principal);
+            registry.scheduleExpiry(accessor.getSessionId(), expiresAt);
             log.debug("WebSocket authenticated user: {}", userId);
           }
         } catch (JwtException e) {

@@ -1,5 +1,7 @@
 package kood.matchme.backend.application.port.out.auth;
 
+import java.time.Instant;
+
 /**
  * JWT manipulation
  */
@@ -15,6 +17,11 @@ public interface JwtPort {
    * Extracts subject value from the token
    */
   public String extractSubject(String token);
+
+  /**
+   * Extracts expiration value from the token
+   */
+  public Instant extractExpiration(String token);
 
   /**
    * Returns if token is not expired and its subject matches provided value
