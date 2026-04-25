@@ -7,9 +7,9 @@ export type ConnectionStatus =
 
 export type ConnectionData = {
   id: string;
-  initiatorId: string;
-  receiverId: string;
-  status: ConnectionStatus;
+  initiatorId?: string;
+  receiverId?: string;
+  status?: ConnectionStatus;
   initiatedAt?: string;
   acceptedAt?: string | null;
   rejectedAt?: string | null;
@@ -21,7 +21,13 @@ type UserGet = {
   profilePictureUri?: string | null;
 };
 
-export type ConnectionCardData = ConnectionData & {
+type DetailedConnectionData = ConnectionData & {
+  initiatorId: string;
+  receiverId: string;
+  status: ConnectionStatus;
+};
+
+export type ConnectionCardData = DetailedConnectionData & {
   otherUser: {
     id: string;
     name: string;
@@ -33,7 +39,11 @@ function getConnectionsUrl(): string {
   return "/connections"; // ✅ FIX
 }
 
-export async function getUserById(userId: string) {
+export async function getUserById(userId: string | undefined) {
+  if (!userId) {
+    throw new Error("Cannot fetch user without a user id.");
+  }
+
   const res = await apiClient.get<UserGet>(`/users/${userId}`); // ✅ FIX
 
   return {
@@ -54,9 +64,10 @@ export async function getConnectionCards(
   currentUserId: string
 ): Promise<ConnectionCardData[]> {
   const connections = await getConnections();
+  const detailedConnections = connections.filter(hasConnectionDetails);
 
   const cards = await Promise.all(
-    connections.map(async (connection) => {
+    detailedConnections.map(async (connection) => {
       const otherUserId =
         connection.initiatorId === currentUserId
           ? connection.receiverId
@@ -72,6 +83,16 @@ export async function getConnectionCards(
   );
 
   return cards;
+}
+
+function hasConnectionDetails(
+  connection: ConnectionData
+): connection is DetailedConnectionData {
+  return Boolean(
+    connection.initiatorId &&
+      connection.receiverId &&
+      connection.status
+  );
 }
 
 export async function acceptConnection(connectionId: string): Promise<void> {
