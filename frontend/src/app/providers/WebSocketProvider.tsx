@@ -18,9 +18,15 @@ export function WebSocketProvider({ children }: Props) {
   const [ subscribedIds, setSubscribedIds ] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      if (clientRef.current) {
+        clientRef.current.deactivate();
+        clientRef.current = null;
+      }
+      return;
+    } 
     console.log("connecting websocket");
-    clientRef.current = new Client({
+    const client = new Client({
       webSocketFactory: () => new SockJS(import.meta.env.VITE_API_URL + "/ws"),
       connectHeaders: {
         Authorization: `Bearer ${token}`,
@@ -34,11 +40,10 @@ export function WebSocketProvider({ children }: Props) {
         console.log("disconnected");
       }
     });
-    clientRef.current.activate();
+    clientRef.current = client;
+    client.activate();
     return () => {  
-      if (clientRef.current?.active) {
-        clientRef.current?.deactivate();
-      }
+      client.deactivate();
     }
   },[token])
 
@@ -63,7 +68,7 @@ export function WebSocketProvider({ children }: Props) {
     setSubscribedIds(prev => {
       const next = new Set(prev);
       userIds.forEach(id => next.add(id));
-      return next;
+      return next;  
     });
   };
 
