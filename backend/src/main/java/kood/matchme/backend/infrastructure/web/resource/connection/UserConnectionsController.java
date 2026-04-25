@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import kood.matchme.backend.application.port.in.connection.FriendsQueryUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsRequestUseCase;
 import kood.matchme.backend.application.port.in.connection.FriendsUpdateUseCase;
+import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.mapper.domain.ConnectionMapper;
 import kood.matchme.backend.infrastructure.web.resource.Auth;
@@ -38,6 +39,17 @@ public class UserConnectionsController {
         .map(mapper::toPreview)
         .toList();
     return ResponseEntity.ok(connections);
+  }
+
+  @GetMapping("/{connectionId}")
+  public ResponseEntity<ConnectionResponse> get(
+      @PathVariable String userId,
+      @PathVariable String connectionId) {
+    var callerId = Auth.getId();
+    var connection = queryConnectionService.byId(callerId, Id.of(connectionId))
+        .map(mapper::toDto)
+        .orElseThrow(() -> new NotFound("Connection"));
+    return ResponseEntity.ok(connection);
   }
 
   @PostMapping
