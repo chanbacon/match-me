@@ -64,6 +64,8 @@ public class PresenceEventListener {
   public void subscribe(
       @Payload PresenceSubscriptionRequest payload,
       Principal principal) {
+    if (principal == null)
+      return;
 
     var userId = principal.getName();
     var online = payload.userIds().stream()
