@@ -6,9 +6,13 @@ import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
+
+import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.infrastructure.websocket.WebSocketAuthChannelInterceptor;
-import lombok.RequiredArgsConstructor;
+import kood.matchme.backend.infrastructure.websocket.WebSocketSessionExpiryDecorator;
+import kood.matchme.backend.infrastructure.websocket.WsSessionRegistry;
 
 @Configuration
 @EnableWebSocketMessageBroker
@@ -16,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
   private final WebSocketAuthChannelInterceptor webSocketAuthChannelInterceptor;
+  private final WsSessionRegistry sessionRegistry;
 
   @Override
   public void registerStompEndpoints(StompEndpointRegistry registry) {
@@ -36,6 +41,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
   @Override
   public void configureClientInboundChannel(ChannelRegistration registration) {
     registration.interceptors(webSocketAuthChannelInterceptor);
+  }
+
+  @Override
+  public void configureWebSocketTransport(WebSocketTransportRegistration registry) {
+    registry.addDecoratorFactory(handler -> new WebSocketSessionExpiryDecorator(handler, sessionRegistry));
   }
 
 }

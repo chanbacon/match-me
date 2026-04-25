@@ -1,6 +1,7 @@
 package kood.matchme.backend.infrastructure.adapter.security;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -42,6 +43,12 @@ public class JjwtAdapter implements JwtPort {
   public String extractSubject(String token) {
     return parseClaims(token)
         .getSubject();
+  }
+
+  public Instant extractExpiration(String token) {
+    return parseClaims(token)
+        .getExpiration()
+        .toInstant();
   }
 
   public boolean isTokenExpired(String token) {
