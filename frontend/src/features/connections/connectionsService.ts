@@ -15,6 +15,10 @@ export type ConnectionData = {
   rejectedAt?: string | null;
 };
 
+type ConnectionPreviewData = {
+  id: string;
+};
+
 type UserGet = {
   id: string;
   name?: string | null;
@@ -30,11 +34,15 @@ export type ConnectionCardData = ConnectionData & {
 };
 
 function getConnectionsUrl(): string {
-  return "/connections"; // ✅ FIX
+  return "/connections";
 }
 
-export async function getUserById(userId: string) {
-  const res = await apiClient.get<UserGet>(`/users/${userId}`); // ✅ FIX
+export async function getUserById(userId: string | undefined) {
+  if (!userId) {
+    throw new Error("Cannot fetch user without a user id.");
+  }
+
+  const res = await apiClient.get<UserGet>(`/users/${userId}`);
 
   return {
     id: res.data.id,
@@ -46,7 +54,16 @@ export async function getUserById(userId: string) {
 }
 
 export async function getConnections(): Promise<ConnectionData[]> {
-  const res = await apiClient.get<ConnectionData[]>(getConnectionsUrl());
+  const res = await apiClient.get<ConnectionPreviewData[]>(getConnectionsUrl());
+  return Promise.all(
+    res.data.map((connection) => getConnectionById(connection.id))
+  );
+}
+
+async function getConnectionById(connectionId: string): Promise<ConnectionData> {
+  const res = await apiClient.get<ConnectionData>(
+    `${getConnectionsUrl()}/${connectionId}`
+  );
   return res.data;
 }
 
