@@ -3,7 +3,6 @@ package kood.matchme.backend.infrastructure.web.resource.bio;
 import java.net.URI;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -17,13 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 import kood.matchme.backend.application.port.in.userdata.BioUseCase;
+import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.infrastructure.mapper.domain.BioMapper;
 import kood.matchme.backend.infrastructure.web.resource.Auth;
 import kood.matchme.backend.infrastructure.web.resource.Full;
 
 @RestController
 @RequestMapping("/api/users/{userId}/bio")
-@PreAuthorize("#userId == authentication.principal")
 @RequiredArgsConstructor
 public class UserBioController {
 
@@ -34,7 +33,7 @@ public class UserBioController {
   public ResponseEntity<BioResponse> get(
       @PathVariable String userId) {
     var callerId = Auth.getId();
-    var bio = bioService.get(callerId);
+    var bio = bioService.get(callerId, Id.of(userId));
     var dto = mapper.toDto(bio);
     return ResponseEntity.ok(dto);
   }

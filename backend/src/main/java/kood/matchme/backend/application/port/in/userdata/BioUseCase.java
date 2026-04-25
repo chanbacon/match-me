@@ -10,7 +10,7 @@ public interface BioUseCase {
   /**
    * Returns authenticated user's bio
    */
-  BioView get(Id<User> callerId);
+  BioView get(Id<User> callerId, Id<User> userId);
 
   /**
    * Creates a new bio for authenticated user

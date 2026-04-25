@@ -3,7 +3,8 @@ package kood.matchme.backend.application.service;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
-
+import kood.matchme.backend.application.port.in.connection.FriendsQueryUseCase;
+import kood.matchme.backend.application.port.in.recommendation.RecommendationQueryUseCase;
 import kood.matchme.backend.application.port.in.userdata.BioUseCase;
 import kood.matchme.backend.application.port.out.UserDataRepositoryPort;
 import kood.matchme.backend.application.port.out.city.CitySearchPort;
@@ -11,7 +12,9 @@ import kood.matchme.backend.domain.exception.AlreadyExists;
 import kood.matchme.backend.domain.exception.NotFound;
 import kood.matchme.backend.domain.model.Bio;
 import kood.matchme.backend.domain.model.City;
+import kood.matchme.backend.domain.model.Connection;
 import kood.matchme.backend.domain.model.User;
+import kood.matchme.backend.domain.model.enums.ConnectionStatus;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.view.BioView;
 
@@ -21,10 +24,34 @@ public class BioService implements BioUseCase {
 
   private final UserDataRepositoryPort<Bio> bioRepository;
   private final CitySearchPort citySearchPort;
+  private final FriendsQueryUseCase friendsQueryService;
+  private final RecommendationQueryUseCase recommendationService;
 
   @Override
-  public BioView get(Id<User> callerId) {
-    var bio = bioRepository.findByUserId(callerId)
+  public BioView get(Id<User> callerId, Id<User> otherId) {
+    if (callerId.equals(otherId)) {
+      var bio = bioRepository.findByUserId(otherId)
+          .orElseThrow(() -> new NotFound("Profile"));
+      var frequentDestinations = mapCityIdsToNames(bio.frequentDestinationIds());
+      return BioView.of(bio, frequentDestinations);
+    }
+
+    var connectionStatus = friendsQueryService.between(otherId, callerId)
+        .map(Connection::status);
+
+    var areFriends = connectionStatus
+        .filter(ConnectionStatus.Accepted::equals)
+        .isPresent();
+    var isFriendshipPending = connectionStatus
+        .filter(ConnectionStatus.Pending::equals)
+        .isPresent();
+    var isRecommended = recommendationService.get(callerId).parallelStream()
+        .anyMatch(m -> m.userId().equals(otherId));
+
+    if (!(isRecommended || isFriendshipPending || areFriends))
+      throw new NotFound("User");
+
+    var bio = bioRepository.findByUserId(otherId)
         .orElseThrow(() -> new NotFound("Bio"));
 
     var frequentDestinations = mapCityIdsToNames(bio.frequentDestinationIds());
