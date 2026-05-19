@@ -16,7 +16,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Simple logging filter that will log all incoming requests in following format
+ * Simple logging and redirection filter that will log all incoming requests in
+ * following format:
  * 
  * <pre>
  * GET /users/1234-abcd/profile -> UNAUTHENTICATED
@@ -27,6 +28,10 @@ import lombok.extern.slf4j.Slf4j;
  * PUT /me/bio -> /users/5678-dcba/bio
  * 200 Ok
  * </pre>
+ * 
+ * HMM: Doesn't adhere to Single Responsibility because I didn't have enough
+ * time to work out how to separate logging while having urls both before and
+ * after redirection
  */
 @Component
 @Slf4j
@@ -52,7 +57,7 @@ public class ForwardLoggingFilter extends OncePerRequestFilter {
     String path = request.getRequestURI();
     String method = request.getMethod();
     String newPath = null;
-    
+
     log.info(path);
 
     if (path.startsWith(API_PREFIX + "/me")) {
@@ -84,7 +89,7 @@ public class ForwardLoggingFilter extends OncePerRequestFilter {
   }
 
   /**
-   * /match -> /users/{id}/replacement
+   * /<match> -> /users/{id}/<replacement>
    */
   private String resolveProtectedPath(String originalPath, String match, String replacement) {
     var auth = SecurityContextHolder.getContext().getAuthentication();

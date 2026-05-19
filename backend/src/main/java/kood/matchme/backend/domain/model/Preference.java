@@ -4,10 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.enums.*;
-import kood.matchme.backend.domain.model.valueobject.Create;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.SearchRadius;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record Preference(
     Id<Preference> id,
@@ -20,13 +18,13 @@ public record Preference(
   public record New(
       SearchRadius radius,
       Role role,
-      List<Gender> genders) implements Create<Preference> {
+      List<Gender> genders) {
   }
 
   public record Partial(
       Optional<SearchRadius> radius,
       Optional<Role> role,
-      Optional<List<Gender>> genders) implements Update<Preference> {
+      Optional<List<Gender>> genders) {
   }
 
 }

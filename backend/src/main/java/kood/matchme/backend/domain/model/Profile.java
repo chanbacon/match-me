@@ -2,9 +2,7 @@ package kood.matchme.backend.domain.model;
 
 import java.util.Optional;
 
-import kood.matchme.backend.domain.model.valueobject.Create;
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record Profile(
     Id<Profile> id,
@@ -13,10 +11,10 @@ public record Profile(
     Id<User> userId) {
 
   public record New(
-      String aboutMe) implements Create<Profile> {
+      String aboutMe) {
   }
 
   public record Partial(
-      Optional<String> aboutMe) implements Update<Profile> {
+      Optional<String> aboutMe) {
   }
 }

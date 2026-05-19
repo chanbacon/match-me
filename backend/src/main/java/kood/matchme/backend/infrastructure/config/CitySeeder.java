@@ -16,6 +16,9 @@ import kood.matchme.backend.domain.model.valueobject.Location;
 import kood.matchme.backend.infrastructure.adapter.persistence.entity.CityEntity;
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.CityJpaRepository;
 
+/**
+ * Inserts common estonian cities into the database.
+ */
 @Slf4j
 @Configuration
 @RequiredArgsConstructor

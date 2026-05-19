@@ -36,6 +36,28 @@ import kood.matchme.backend.infrastructure.adapter.persistence.repository.Connec
 import kood.matchme.backend.infrastructure.adapter.persistence.repository.UserJpaRepository;
 import kood.matchme.backend.infrastructure.web.auth.AuthRequest;
 
+/**
+ * Creates test users with mock data.
+ * 
+ * <table>
+ * <tr>
+ * <th>email</th>
+ * <th>password</th>
+ * </tr>
+ * <tr>
+ * <td>foo@test.com</td>
+ * <td>foo_password</td>
+ * </tr>
+ * <tr>
+ * <td>bar@test.com</td>
+ * <td>bar_password</td>
+ * </tr>
+ * <tr>
+ * <td>baz@test.com</td>
+ * <td>baz_password</td>
+ * </tr>
+ * </table>
+ */
 @Slf4j
 @Configuration
 @Profile({ "dev", "container" })

@@ -4,11 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.enums.*;
-import kood.matchme.backend.domain.model.valueobject.Create;
 import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.Location;
 import kood.matchme.backend.domain.model.valueobject.TalkativeLevel;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record Bio(
     Id<Bio> id,
@@ -29,7 +27,7 @@ public record Bio(
       List<TravelPattern> travelPatterns,
       TalkativeLevel talkativeLevel,
       Location location,
-      List<String> frequentDestinations) implements Create<Bio> {
+      List<String> frequentDestinations) {
   }
 
   public record Partial(
@@ -39,6 +37,6 @@ public record Bio(
       Optional<List<TravelPattern>> travelPatterns,
       Optional<TalkativeLevel> talkativeLevel,
       Optional<Location> location,
-      Optional<List<String>> frequentDestinations) implements Update<Bio> {
+      Optional<List<String>> frequentDestinations) {
   }
 }

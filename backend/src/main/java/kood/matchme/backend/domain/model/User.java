@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record User(
     Id<User> id,
@@ -20,6 +19,6 @@ public record User(
 
   public record Partial(
       Optional<String> name,
-      Optional<URI> profilePictureUri) implements Update<User> {
+      Optional<URI> profilePictureUri) {
   }
 }

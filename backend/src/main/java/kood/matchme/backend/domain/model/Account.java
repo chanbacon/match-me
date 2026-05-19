@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import kood.matchme.backend.domain.model.valueobject.Email;
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record Account(
     Id<Account> id,
@@ -18,6 +17,6 @@ public record Account(
 
   public record Partial(
       Optional<Email> email,
-      Optional<String> passwordHash) implements Update<Account> {
+      Optional<String> passwordHash) {
   }
 }

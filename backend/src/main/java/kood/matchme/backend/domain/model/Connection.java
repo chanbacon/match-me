@@ -4,9 +4,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import kood.matchme.backend.domain.model.enums.*;
-import kood.matchme.backend.domain.model.valueobject.Create;
 import kood.matchme.backend.domain.model.valueobject.Id;
-import kood.matchme.backend.domain.model.valueobject.Update;
 
 public record Connection(
     Id<Connection> id,
@@ -18,10 +16,10 @@ public record Connection(
     Optional<Instant> rejectedAt) {
 
   public record New(
-      Id<User> receiverId) implements Create<Connection> {
+      Id<User> receiverId) {
   }
 
   public record Partial(
-      Optional<ConnectionStatus> status) implements Update<Connection> {
+      Optional<ConnectionStatus> status) {
   }
 }

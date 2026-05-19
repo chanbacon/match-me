@@ -7,5 +7,12 @@ import kood.matchme.backend.domain.model.valueobject.Id;
 import kood.matchme.backend.domain.model.valueobject.MessageContent;
 
 public interface SendMessageUseCase {
+  /**
+   * Sends a message to chat.
+   * 
+   * @param callerId sender id
+   * @param chatId chat id
+   * @param content message content
+   */
   Message send(Id<User> callerId, Id<Chat> chatId, MessageContent content);
 }
