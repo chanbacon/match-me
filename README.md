@@ -13,6 +13,7 @@ A mobile-friendly web application that matches drivers and passengers based on t
 - Matching logic:
   - Users are first filtered by hard constraints (location, role, gender preferences)
   - Remaining users are ranked using a weighted scoring system based on shared attributes
+- Live demo is available at https://dovaogedot.online/
 
 ## Tech Stack
 
